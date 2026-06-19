@@ -1,0 +1,23 @@
+L4653: if(primeraPage) setTimeout(function(){showPage(primeraPage);},100);
+L5107: if(n.getAttribute('onclick')==="showPage('"+id+"')")n.classList.add('active');
+L9459: if(hash&&document.getElementById('page-'+hash))setTimeout(function(){showPage(hash);},400);
+L10638: if(stockBajos.length>0) alertas.push({tipo:'danger',icono:'?',titulo:stockBajos.length+' producto(s) con stock bajo',detalle:stockBajos.slice(0,3).map(function(p){return p.nombre+' ('+p.stock+' uds)';}).join(', ')+(stockBajos.length>3?' y '+(stockBajos.length-3)+' m?s':''),accion:'Ver Inventario',fn:"showPage('productos')"});
+L10641: if(cntPend>0) alertas.push({tipo:'warning',icono:'?',titulo:cntPend+' pedidos con saldo pendiente ? $'+saldoPend.toFixed(2),detalle:'Clientes que a?n deben saldo por cobrar',accion:'Ver Pedidos',fn:"showPage('pedidos')"});
+L10643: if(flujoCaja<0) alertas.push({tipo:'danger',icono:'?',titulo:'Flujo de caja negativo este mes',detalle:'Gastos ($'+gastosMes.toFixed(2)+') superan cobros ($'+abonosMes.toFixed(2)+')',accion:'Ver Finanzas',fn:"showPage('finanzas')"});
+L10645: if(diasRestantes<=3) alertas.push({tipo:'info',icono:'?',titulo:'Cierre de mes en '+diasRestantes+' d?a(s)',detalle:'Revisa ventas, gastos y conciliaci?n de caja',accion:'Ver Finanzas',fn:"showPage('finanzas')"});
+L10806: if(stockBajos.length>0) acciones.push({color:'#fef2f2',borde:'#fecaca',icono:'?',titulo:'Reponer '+stockBajos.length+' producto(s) urgente',desc:stockBajos.slice(0,2).map(function(p){return p.nombre;}).join(', ')+(stockBajos.length>2?' y m?s':''),btn:'Ver productos',fn:"showPage('productos')"});
+L10807: if(ticket>0&&ticket<15&&cntMes>3) acciones.push({color:'#eff6ff',borde:'#bfdbfe',icono:'?',titulo:'Ticket promedio bajo ($'+ticket.toFixed(2)+')',desc:'Considera ofrecer combos, packs o complementos para aumentarlo',btn:'Ver cat?logo',fn:"showPage('productos')"});
+L10809: if(flujoCaja<0) acciones.push({color:'#fef2f2',borde:'#fecaca',icono:'??',titulo:'Revisar gastos del mes',desc:'Los gastos superan los cobros. Revisa qu? se puede optimizar',btn:'Ver Finanzas',fn:"showPage('finanzas')"});
+L10810: if(diasRestantes<=5) acciones.push({color:'#f0fdf4',borde:'#bbf7d0',icono:'?',titulo:'Cierre de mes en '+diasRestantes+' d?a(s)',desc:'Buen momento para revisar ventas, gastos y conciliaci?n',btn:'Finanzas',fn:"showPage('finanzas')"});
+L11554: <button class="mob-full-item" onclick="showPage('resumen');closeMobMenu();setBN('resumen')"><i class="fa-solid fa-chart-pie" style="color:var(--m-blue)"></i><span>Resumen</span></button>
+L11555: <button class="mob-full-item" onclick="showPage('pedidos');closeMobMenu();setBN('pedidos')"><i class="fa-solid fa-box-archive" style="color:#f59e0b"></i><span>Pedidos / Ventas</span></button>
+L11556: <button class="mob-full-item" onclick="showPage('productos');closeMobMenu();setBN('productos')"><i class="fa-solid fa-tags" style="color:var(--m-blue)"></i><span>Productos / Stock</span></button>
+L11557: <button class="mob-full-item" onclick="showPage('clientes');closeMobMenu();setBN('clientes')"><i class="fa-solid fa-users" style="color:#10b981"></i><span>Clientes</span></button>
+L11558: <button class="mob-full-item" onclick="showPage('proveedores');closeMobMenu();setBN('mas')"><i class="fa-solid fa-truck" style="color:#f97316"></i><span>Proveedores</span></button>
+L11559: <button class="mob-full-item" id="mob-nav-finanzas" onclick="showPage('finanzas');closeMobMenu();setBN('finanzas')"><i class="fa-solid fa-coins" style="color:#10b981"></i><span>Finanzas</span></button>
+L11569: <button class="mob-full-item" onclick="showPage('empresa');closeMobMenu();setBN('mas')"><i class="fa-solid fa-building" style="color:var(--m-text)"></i><span>Mi Empresa</span></button>
+L11570: <button class="mob-full-item" onclick="showPage('notificaciones');closeMobMenu();setBN('mas')"><i class="fa-solid fa-bell" style="color:#ef4444"></i><span>Notificaciones <span id="mob-notif-badge" style="display:none;background:#ef4444;color:white;font-size:8px;padding:1px 6px;border-radius:8px;margin-left:4px">0</span></span></button>
+L11578: <button class="bn-item active" id="bn-resumen" onclick="showPage('resumen');setBN('resumen')">
+L11581: <button class="bn-item" id="bn-pedidos" onclick="showPage('pedidos');setBN('pedidos')">
+L11584: <button class="bn-item" id="bn-finanzas" onclick="showPage('finanzas');setBN('finanzas')">
+L11587: <button class="bn-item" id="bn-clientes" onclick="showPage('clientes');setBN('clientes')">

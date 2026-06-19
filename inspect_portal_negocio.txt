@@ -1,0 +1,206 @@
+L1715: <!-- Login movido a index.html ? operador le?do desde lite_operador_{negocioID} -->
+L4276: var negocioID=new URLSearchParams(window.location.search).get('negocio')||localStorage.getItem('negocioID');
+L4277: if(!negocioID){window.location.href='index.html';}
+L4278: localStorage.setItem('negocioID',negocioID);
+L4286: try { _liteOp = JSON.parse(localStorage.getItem('lite_operador_'+negocioID)||'null'); } catch(e) {}
+L4288: var _session = JSON.parse(localStorage.getItem('modus_session_'+negocioID)||'null');
+L4301: localStorage.setItem('modus_session_'+negocioID, JSON.stringify(_session));
+L4303: localStorage.removeItem('lite_operador_'+negocioID);
+L4391: var _bizCache=JSON.parse(localStorage.getItem('modus_biz_'+negocioID)||'null');
+L4400: db.ref('negocios/'+negocioID+'/info').once('value',function(snapPre){
+L4404: try{localStorage.setItem('modus_biz_'+negocioID,JSON.stringify(infPre));}catch(ex){}
+L4421: MODUS_NOTIF.init(negocioID,db,{rol:_mnRol,dui:_mnDui});
+L4451: } else if(href){el.href=href+'?negocio='+negocioID;el.onclick=null;}
+L4504: // 3b. Actualizar links POS con negocioID
+L4505: var posUrl='pos.html?negocio='+negocioID;
+L4511: if(dteSbLink)dteSbLink.href='dte.html?negocio='+negocioID;
+L4516: if(perms.finanzas!==false){finLink.href='finanzas.html?negocio='+negocioID;finLink.classList.remove('locked');}
+L4640: var posUrl='pos.html?negocio='+negocioID;
+L4661: localStorage.removeItem('modus_session_'+negocioID);
+L4662: localStorage.removeItem('modus_turno_'+negocioID);
+L4664: localStorage.removeItem('modus_saldo_ini_'+negocioID);
+L4672: base:     function(){return 'negocios/'+negocioID;},
+L4673: ventas:   function(){return 'negocios/'+negocioID+'/ventas';},
+L4674: clientes: function(){return 'negocios/'+negocioID+'/clientes';},
+L4675: productos:function(){return 'negocios/'+negocioID+'/productos';},
+L4676: proveedores:function(){return 'negocios/'+negocioID+'/proveedores';},
+L4677: gastos:   function(){return 'negocios/'+negocioID+'/gastos';},
+L4678: campo:    function(){return 'negocios/'+negocioID+'/gastos_campo';},
+L4679: historial:function(){return 'negocios/'+negocioID+'/historico_cierres';},
+L4680: info:     function(){return 'negocios/'+negocioID+'/info';}
+L4685: var datosBiz=JSON.parse(localStorage.getItem('modus_biz_'+negocioID)||'{}');
+L4694: try { sess = JSON.parse(localStorage.getItem('modus_session_'+negocioID)||'null'); } catch(e) {}
+L4714: db.ref('negocios/' + negocioID + '/empleados').once('value', function(eSnap) {
+L4726: db.ref('negocios/' + negocioID + '/info').once('value', function(iSnap) {
+L4736: localStorage.setItem('modus_session_' + negocioID, JSON.stringify(_session));
+L4758: localStorage.setItem('modus_session_' + negocioID, JSON.stringify(_session));
+L4765: // ?? Inyecci?n inmediata de negocioID en links externos (antes de init) ??
+L4777: el.setAttribute('href', h+(h.includes('?')?'&':'?')+'negocio='+negocioID);
+L4821: console.log('[MODUS] init() corriendo con negocioID='+negocioID);
+L4822: // Inyectar negocioID en todos los links del sidebar y topbar
+L4826: if(h&&!h.includes('negocio=')) el.href=h+(h.includes('?')?'&':'?')+'negocio='+negocioID;
+L4829: // Update accesos-apps links with negocioID
+L4832: if(finLink&&!finLink.href.includes('negocio=')) finLink.href='finanzas.html?negocio='+negocioID;
+L4835: if(empLink)empLink.href='empleado-lite.html?negocio='+negocioID;
+L4836: if(movLink)movLink.href='app-movil.html?negocio='+negocioID;
+L4840: sbEmpLink.href='empleado-lite.html?negocio='+negocioID;
+L4844: if(mobEmpLink)mobEmpLink.href='empleado-lite.html?negocio='+negocioID;
+L4845: // Inyectar negocioID en los links de POS que no tienen tag id
+L4854: try{localStorage.setItem('modus_biz_'+negocioID,JSON.stringify(inf));}catch(e){} // persistir cach?
+L4875: var flagKey='modus_notif_'+negocioID+'_'+hoy;
+L4899: db.ref('negocios/'+negocioID+'/productos').once('value',function(ps){
+L4917: db.ref('negocios/'+negocioID+'/produccion').once('value',function(ps){
+L4935: db.ref('negocios/'+negocioID+'/modulos').once('value',function(snap){
+L5005: db.ref('negocios/'+negocioID+'/empleados').on('value',function(snap){
+L5009: db.ref('negocios/'+negocioID+'/asistencia_hoy').once('value',function(as){
+L5025: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idM).on('value',function(snap){
+L5038: db.ref('negocios/'+negocioID+'/notificaciones').on('value',function(snap){
+L5123: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L5180: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L5264: db.ref('negocios/'+negocioID+'/notificaciones').once('value',function(snap){renderNotifs(snap.val()||{});});
+L5330: db.ref('negocios/' + negocioID + '/info').once('value', function(snap) {
+L5447: db.ref('negocios/' + negocioID + '/info').once('value', function(snap) {
+L5458: var paymentKey = db.ref('negocios/' + negocioID + '/info/pagos').push().key;
+L5460: updates['negocios/' + negocioID + '/info/pagos/' + paymentKey] = {
+L5467: updates['negocios/' + negocioID + '/info/plan'] = plan.toUpperCase();
+L5468: updates['negocios/' + negocioID + '/info/fecha_expira'] = nuevoVence;
+L5469: updates['negocios/' + negocioID + '/info/vencimiento'] = nuevoVence;
+L5470: updates['negocios/' + negocioID + '/info/estado'] = 'activo';
+L5589: updates['negocios/'+negocioID+'/produccion/'+id+'/faseIdx']=fi;
+L5590: updates['negocios/'+negocioID+'/produccion/'+id+'/estado']=estado;
+L5594: updates['negocios/'+negocioID+'/produccion/'+id+'/fecha_entregado']=hoy;
+L5596: db.ref('negocios/'+negocioID+'/agenda_eventos').orderByChild('ventaID').equalTo(id).once('value',function(snap){
+L5603: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/estado']='completado';
+L5604: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/color']='#10b981';
+L5605: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/fecha_entregado']=hoy;
+L5606: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/title']=(entregadoAntes?'? Entregado antes: ':'? Entregado: ')+(ev.cliente||id);
+L5715: btnCobrar.onclick=function(){ window.location.href='pos.html?negocio='+negocioID+'&cargar='+encodeURIComponent(id); };
+L6123: updates['negocios/'+negocioID+'/produccion/'+id+'/abono'] = nuevoAbono.toFixed(2);
+L6124: updates['negocios/'+negocioID+'/produccion/'+id+'/saldo'] = '$'+nuevoSaldo.toFixed(2);
+L6125: updates['negocios/'+negocioID+'/produccion/'+id+'/fecha_cobro'] = new Date().toISOString();
+L6128: updates['negocios/'+negocioID+'/produccion/'+id+'/pagado'] = true;
+L6137: updates['negocios/'+negocioID+'/produccion/'+id+'/faseIdx']    = 3;
+L6138: updates['negocios/'+negocioID+'/produccion/'+id+'/estado']     = 'Entregado';
+L6139: updates['negocios/'+negocioID+'/produccion/'+id+'/fecha_entregado'] = hoy;
+L6140: db.ref('negocios/'+negocioID+'/agenda_eventos').orderByChild('ventaID').equalTo(id).once('value',function(snap){
+L6142: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/estado']='completado';
+L6143: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/color']='#10b981';
+L6144: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/fecha_entregado']=hoy;
+L6145: evUpd['negocios/'+negocioID+'/agenda_eventos/'+c.key+'/title']=(entregadoAntes?'? Entregado antes: ':'? Entregado: ')+(p.cliente||id);
+L6150: updates['negocios/'+negocioID+'/cobros/'+cobKey] = {
+L6417: db.ref('negocios/'+negocioID+'/info').once('value',function(snap){
+L6481: db.ref('negocios/'+negocioID+'/stock/'+skid).once('value',function(snap){
+L6483: db.ref('negocios/'+negocioID+'/stock/'+skid).update({
+L6552: // Nombre ?nico: negocioID/productos/timestamp_nombreArchivo
+L6554: var fileName = 'negocios/' + negocioID + '/productos/' + Date.now() + '_prod.' + ext;
+L6942: db.ref('negocios/'+negocioID+'/info/_limites/max_productos').once('value',function(snap){
+L7037: Object.entries(grupos).forEach(function(e){upd['negocios/'+negocioID+'/productos/'+e[0]]=e[1];});
+L7171: if(bCrm){ bCrm.href='crm-chat.html?negocio='+negocioID+'&cliente='+id; bCrm.style.display='inline-flex'; }
+L7211: +'<td style="display:flex;gap:4px"><button onclick="abrirModalCliente(\''+id+'\')" style="font-size:9px;font-weight:700;background:#EBF2FB;color:#1B4E8B;border:none;padding:4px 8px;border-radius:7px;cursor:pointer">??</button><a href="crm-chat.html?negocio='+negocioID+'&cliente='+id+'" target="_blank" style="font-size:9px;font-weight:700;background:#DCFCE7;color:#15803D;border:none;padding:4px 8px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center" title="Chat CRM">? CRM</a><button onclick="elimCliente(\''+id+'\')" style="font-size:9px;font-weight:700;background:#fee2e2;color:#dc2626;border:none;padding:4px 8px;border-radius:7px;cursor:pointer">?</button></td>'
+L7270: db.ref('negocios/'+negocioID+'/produccion').once('value',function(snapProd){
+L7372: upds['negocios/'+negocioID+'/produccion/'+pedidoId+'/abono']=nuevoAbono;
+L7373: upds['negocios/'+negocioID+'/produccion/'+pedidoId+'/saldo']='$'+nuevoSaldo.toFixed(2);
+L7384: db.ref('negocios/'+negocioID+'/clientes_notas/'+cliId).once('value',function(snap){
+L7409: db.ref('negocios/'+negocioID+'/clientes_notas/'+_editClienteKey).push(nota).then(function(){
+L7416: function mcElimNota(cliId,notaId){if(!confirm('?Eliminar esta nota?'))return;db.ref('negocios/'+negocioID+'/clientes_notas/'+cliId+'/'+notaId).remove().then(function(){mcCargarNotas(cliId);toast('Nota eliminada');});}
+L7451: db.ref('negocios/'+negocioID+'/proveedores_notas/'+provId).once('value',function(snap){
+L7476: db.ref('negocios/'+negocioID+'/proveedores_notas/'+_editProvKey).push(nota).then(function(){
+L7483: function mpvElimNota(provId,notaId){if(!confirm('?Eliminar esta nota?'))return;db.ref('negocios/'+negocioID+'/proveedores_notas/'+provId+'/'+notaId).remove().then(function(){mpvCargarNotas(provId);toast('Nota eliminada');});}
+L7591: db.ref('negocios/'+negocioID+'/incidencias_emp').push(datos).then(function(){
+L7599: db.ref('negocios/'+negocioID+'/incidencias_emp').orderByChild('fecha').limitToLast(50).once('value', function(snap){
+L7710: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+mesKey).once('value',function(mesK,s){
+L7763: db.ref('negocios/'+negocioID+'/metas').once('value',function(s){
+L7920: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idm+'/'+gid).remove();
+L7921: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+nuevoIdM).push({concepto:concepto,monto:monto,fecha:fechaFmt}).then(function(){cerrarModal('modal-editar-gasto');toast('? Gasto actualizado','ok');});
+L7923: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idm+'/'+gid).update({concepto:concepto,monto:monto,fecha:fechaFmt}).then(function(){cerrarModal('modal-editar-gasto');toast('? Gasto actualizado','ok');}).catch(function(e){toast(e.message,'err');});
+L7928: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idm+'/'+gid).remove().then(function(){toast('?? Gasto eliminado','ok');}).catch(function(e){toast(e.message,'err');});
+L7946: db.ref('negocios/'+negocioID+'/gastos_campo/'+gid).update({categoria:cat,monto:monto,descripcion:desc,aprobado:aprobado,estado:aprobado?'aprobado':'pendiente'}).then(function(){cerrarModal('modal-editar-campo');toast('? Gasto actualizado','ok');}).catch(function(e){toast(e.message,'err');});
+L7950: db.ref('negocios/'+negocioID+'/gastos_campo/'+gid).remove().then(function(){toast('?? Gasto eliminado','ok');}).catch(function(e){toast(e.message,'err');});
+L7956: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idM).push({concepto:c,monto:m,fecha:fFmt}).then(function(){document.getElementById('g-concepto').value='';document.getElementById('g-monto').value='';toast('? Gasto guardado');}).catch(function(e){toast(e.message,'err');});
+L7979: db.ref('negocios/'+negocioID+'/stock').on('value',function(s){ window._dashStk=s.val()||{}; });
+L7982: db.ref('negocios/'+negocioID+'/produccion').once('value',function(s){
+L7985: db.ref('negocios/'+negocioID+'/stock').once('value',function(s){
+L8495: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L8721: db.ref('negocios/'+negocioID+'/otros_ingresos/'+idM).push({concepto:c,categoria:cat,monto:m,fecha:f,timestamp:Date.now()}).then(function(){document.getElementById('oi-concepto').value='';document.getElementById('oi-monto').value='';toast('? Ingreso guardado');renderOtrosIngresos();}).catch(function(e){toast(e.message,'err');});
+L8725: db.ref('negocios/'+negocioID+'/otros_ingresos/'+idM).once('value',function(s){
+L8732: tbody.innerHTML=ents.map(function(e){var id=e[0],g=e[1];return'<tr><td style="font-weight:700">'+g.concepto+'</td><td><span class="badge" style="background:#ecfdf5;color:#059669">'+g.categoria+'</span></td><td style="font-size:11px;color:var(--m-muted)">'+g.fecha+'</td><td style="text-align:right;font-weight:800;color:#10b981">'+fmtM(g.monto)+'</td><td><button onclick="db.ref(\'negocios/'+negocioID+'/otros_ingresos/'+idM+'/'+id+'\').remove().then(function(){renderOtrosIngresos();toast(\'Eliminado\')})" style="padding:3px 8px;border:1px solid #fee2e2;border-radius:6px;background:var(--m-red-soft);cursor:pointer;font-size:10px">?</button></td></tr>';}).join('');
+L8739: db.ref('negocios/'+negocioID+'/metas').update(data).then(function(){toast('? Metas guardadas');renderPresupuestoProgreso();}).catch(function(e){toast(e.message,'err');});
+L8742: db.ref('negocios/'+negocioID+'/metas').once('value',function(s){
+L9374: try{localStorage.setItem('modus_biz_'+negocioID,JSON.stringify(inf));}catch(e){}
+L9413: // Actualizar link a empleado-lite con negocioID
+L9415: if(btnEmpLite && negocioID) btnEmpLite.href = 'empleado-lite.html?negocio='+negocioID;
+L9454: function marcarLeida(id){db.ref('negocios/'+negocioID+'/notificaciones/'+id+'/leida').set(true);}
+L9455: function marcarTodasLeidas(){var upd={};Object.keys(notifCache).forEach(function(id){upd['negocios/'+negocioID+'/notificaciones/'+id+'/leida']=true;});db.ref().update(upd).then(function(){toast('? Todas marcadas como le?das');});}
+L9476: if(!negocioID) return;
+L9477: var suffix = '?negocio=' + negocioID;
+L9928: updates['negocios/'+negocioID+'/stock/'+skid+'/stock']=nuevo;
+L9931: updates['negocios/'+negocioID+'/stock_movimientos/'+mk]={
+L9984: db.ref('negocios/'+negocioID+'/ordenes_compra').once('value',function(snap){
+L10030: db.ref('negocios/'+negocioID+'/ordenes_compra/'+id+'/estado').set(estado).then(function(){
+L10065: db.ref('negocios/'+negocioID+'/ordenes_compra/'+id).remove().then(function(){
+L10355: db.ref('negocios/'+negocioID+'/ordenes_compra').push(oc).then(function(){
+L10498: db.ref('negocios/'+negocioID+'/ventas').orderByChild('fecha').equalTo(fecha).once('value',function(snap){
+L10569: if(empLnk&&negocioID) empLnk.href='empleados.html?negocio='+negocioID;
+L10576: if(Object.keys(_G).length===0){tareas++;db.ref('negocios/'+negocioID+'/gastos').once('value',function(s){_G=s.val()||{};check();});}
+L10648: db.ref('negocios/'+negocioID+'/agenda_eventos').once('value',function(sn){
+L10651: if(cnt>0) alertas.push({tipo:'info',icono:'?',titulo:cnt+' cita(s) pendiente(s) hoy',detalle:'Revisa la agenda para ver los detalles',accion:'Agenda',fn:"window.location.href='citas.html?negocio='+negocioID"});
+L10716: db.ref('negocios/'+negocioID+'/empleados').once('value',function(snap){
+L10718: var incRef=db.ref('negocios/'+negocioID+'/incidencias_emp');
+L10739: document.getElementById('i-rrhh').innerHTML='<div style="text-align:center;padding:20px;color:#94a3b8;font-size:11px">No hay empleados registrados. <a href="empleados.html?negocio='+negocioID+'" style="color:#1B4E8B;font-weight:700">Agregar ?</a></div>';
+L10784: +'<a href="empleados.html?negocio='+negocioID+'" style="background:#fee2e2;color:#dc2626;font-size:9px;font-weight:800;padding:4px 8px;border-radius:7px;text-decoration:none;white-space:nowrap">Ver ?</a>'
+L11083: if (!negocioID || !token) return;
+L11086: db.ref('negocios/' + negocioID + '/dispositivos/' + deviceKey).set({
+L11097: try { localStorage.setItem('modus_push_token_' + negocioID, token); } catch(e) {}
+L11102: if (!negocioID || !token) return;
+L11104: db.ref('negocios/' + negocioID + '/dispositivos/' + deviceKey).update({
+L11108: try { localStorage.removeItem('modus_push_token_' + negocioID); } catch(e) {}
+L11139: if (negocioID) {
+L11140: db.ref('negocios/' + negocioID + '/notificaciones').push({
+L11236: var tokenGuardado = localStorage.getItem('modus_push_token_' + negocioID);
+L11258: try { tokenLocal = localStorage.getItem('modus_push_token_' + negocioID) || ''; } catch(e) {}
+L11372: updates['negocios/'+negocioID+'/productos/'+r.cat]=arr;
+L11381: updates['negocios/'+negocioID+'/stock/'+skid+'/stock']=nuevo;
+L11383: updates['negocios/'+negocioID+'/stock_movimientos/mov_'+Date.now()]={
+L12129: if(typeof db==='undefined'||!negocioID)return;
+L12130: db.ref('negocios/'+negocioID+'/info').once('value',function(s){
+L12134: db.ref('negocios/'+negocioID+'/config/tipo_produccion').once('value',function(snap){
+L12135: var tipo=snap.val()||localStorage.getItem('modus_variante_'+negocioID)||'estandar';
+L12138: db.ref('negocios/'+negocioID+'/empleados').on('value',function(s){
+L12143: db.ref('negocios/'+negocioID+'/productos').once('value',function(snap){
+L12150: db.ref('negocios/'+negocioID+'/produccion').on('value',function(snap){
+L12155: db.ref('negocios/'+negocioID+'/contador_produccion').once('value',function(s){_mprodContOrden=s.val()||0;});
+L12200: var ref=db.ref('negocios/'+negocioID+'/produccion').push();
+L12203: db.ref('negocios/'+negocioID+'/contador_produccion').set(_mprodContOrden);
+L12317: db.ref('negocios/'+negocioID+'/produccion/'+id).update(upd,function(err){
+L12337: db.ref('negocios/'+negocioID+'/produccion/'+id).update(upd,function(err){
+L12361: db.ref('negocios/'+negocioID+'/produccion/'+id).update(upd,function(err){
+L12380: db.ref('negocios/'+negocioID+'/produccion/'+id+'/notas').set(notas,function(err){
+L12389: db.ref('negocios/'+negocioID+'/produccion/'+id+'/notas').set(notas,function(err){
+L12428: db.ref('negocios/'+negocioID+'/empleados').orderByChild('dui').equalTo(dui).once('value',function(snap){
+L12445: db.ref('negocios/'+negocioID+'/incidencias_emp').push({
+L12463: db.ref('negocios/'+negocioID+'/produccion/'+id).remove(function(err){
+L12789: db.ref('negocios/'+negocioID+'/config/tipo_produccion').set(_mprodVarSel,function(err){
+L12790: if(!err){mprodApplyVariant(_mprodVarSel);localStorage.setItem('modus_variante_'+negocioID,_mprodVarSel);document.getElementById('mprod-modal-variante').classList.remove('open');mprodToast('? Modo aplicado','ok');}
+L12804: Escucha el nodo notif_propietario/{negocioID}/pendientes
+L12889: function init(negocioID,firebaseDB,ops){
+L12890: _nid=negocioID;_db=firebaseDB;ops=ops||{};
+L13072: negocio: negocioID
+L13154: localStorage.setItem('negocioID', shw);
+L13159: if(typeof negocioID !== 'undefined' && negocioID !== shw){
+L13168: R.bodegas = function() { return 'negocios/' + negocioID + '/bodegas'; };
+L13169: R.lotes = function() { return 'negocios/' + negocioID + '/lotes'; };
+L13170: R.series = function() { return 'negocios/' + negocioID + '/series'; };
+L13171: R.kardex = function() { return 'negocios/' + negocioID + '/kardex'; };
+L13172: R.compras = function() { return 'negocios/' + negocioID + '/ordenes_compra'; };
+L13410: db.ref('negocios/' + negocioID + '/stock/' + skid + '/stock').set(total);
+L13658: db.ref('negocios/' + negocioID + '/stock/' + skid + '/stock').set(total);
+L13751: db.ref('negocios/'+negocioID+'/proveedores').once('value', s => {
+L13949: db.ref('negocios/' + negocioID + '/stock/' + skid + '/stock').set(newStock);
+L13950: db.ref('negocios/' + negocioID + '/stock/' + skid + '/costo').set(parseFloat(newCost.toFixed(4)));
+L14049: const paymentKey = db.ref().child('negocios/' + negocioID + '/clientes/' + key + '/historial_pagos').push().key;
+L14060: promises.push(db.ref('negocios/' + negocioID + '/clientes/' + key + '/saldo_pendiente').set(nuevoSaldo));
+L14061: promises.push(db.ref('negocios/' + negocioID + '/clientes/' + key + '/historial_pagos/' + paymentKey).set(abonoRecord));
+L14073: promises.push(db.ref('negocios/' + negocioID + '/otros_ingresos/' + new Date().toISOString().slice(0,7) + '/' + finKey).set(finRecord));
+L14436: const pkey = key || db.ref().child('negocios/' + negocioID + '/proveedores').push().key;
+L14438: db.ref('negocios/' + negocioID + '/proveedores/' + pkey).set(record).then(() => {
+L14451: db.ref('negocios/' + negocioID + '/proveedores/' + key).remove().then(() => {

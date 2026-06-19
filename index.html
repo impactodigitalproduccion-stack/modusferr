@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MODUS · Ferreterías Salvador</title>
+  <link rel="icon" href="modus-ico.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+
+  <!-- Productos Ampliados -->
+  <script src="productos_ampliados.js"></script>
+
+  <style>
+    :root {
+      --primary: #0F172A;
+      --accent: #F97316;
+      --accent-hover: #EA580C;
+      --accent-light: rgba(249, 115, 22, 0.1);
+      --bg: #0B0F19;
+      --surface: rgba(30, 41, 59, 0.4);
+      --border: rgba(148, 163, 184, 0.15);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --success: #10B981;
+      --danger: #EF4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.8) 0px, transparent 50%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px -15px rgba(0,0,0,0.6);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .brand-side {
+        display: none;
+      }
+    }
+
+    /* Brand Side */
+    .brand-side {
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      border-right: 1px solid var(--border);
+    }
+
+    .brand-logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-box {
+      width: 44px;
+      height: 44px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    .brand-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-logo-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-logo-sub {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .brand-content {
+      margin: 40px 0;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: white;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .brand-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .brand-features {
+      list-style: none;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-features li {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-features li i {
+      color: var(--accent);
+    }
+
+    /* Form Side */
+    .form-side {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 24px;
+      color: white;
+      text-align: center;
+    }
+
+    .input-grp {
+      margin-bottom: 16px;
+    }
+
+    .input-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-ctrl {
+      position: relative;
+    }
+
+    .input-ctrl i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: white;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+      margin-top: 10px;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 12px;
+      border-radius: 12px;
+      color: #FCA5A5;
+      font-size: 12px;
+      margin-bottom: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    /* Demo Box */
+    .demo-box {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(30, 41, 59, 0.2);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    @media (max-width: 600px) {
+      .demo-box {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .demo-txt h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .demo-txt p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-demo-init {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-demo-init:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .demo-creds {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .demo-creds strong {
+      color: white;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s;
+      z-index: 10000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+    }
+    #toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- Brand Side -->
+    <div class="brand-side">
+      <div class="brand-logo-area">
+        <div class="brand-logo-box">
+          <img src="modus-ico.png" alt="M">
+        </div>
+        <div>
+          <div class="brand-logo-text">MODUS</div>
+          <div class="brand-logo-sub">Ferretería</div>
+        </div>
+      </div>
+
+      <div class="brand-content">
+        <h1 class="brand-title">Control de <span>Inventario</span> y POS Integrado.</h1>
+        <p class="brand-desc">Gestión integral para ferreterías y almacenes de construcción en El Salvador. Ventas, control de bodegas, compras, créditos y facturación electrónica DTE.</p>
+        
+        <ul class="brand-features">
+          <li><i class="fa-solid fa-check-double"></i> Inventario por bodegas y Kardex</li>
+          <li><i class="fa-solid fa-check-double"></i> Ventas a crédito y límite de saldo</li>
+          <li><i class="fa-solid fa-check-double"></i> Emisión DTE Consumidor Final y Crédito Fiscal</li>
+          <li><i class="fa-solid fa-check-double"></i> Control de series para maquinarias</li>
+        </ul>
+      </div>
+
+      <div style="font-size:11px; color:var(--text-muted);">
+        Versión Especializada · v1.0
+      </div>
+    </div>
+
+    <!-- Form Side -->
+    <div class="form-side">
+      <h2 class="form-title">Iniciar Sesión</h2>
+
+      <div class="error-box" id="err-box">Usuario o contraseña incorrectos.</div>
+
+      <div class="input-grp">
+        <label class="input-lbl">Correo Electrónico</label>
+        <div class="input-ctrl">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" class="input-field" id="email" placeholder="usuario@empresa.com">
+        </div>
+      </div>
+
+      <div class="input-grp">
+        <label class="input-lbl">Contraseña</label>
+        <div class="input-ctrl">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" class="input-field" id="password" placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="input-grp">
+        <label class="input-lbl">DUI del Operador</label>
+        <div class="input-ctrl">
+          <i class="fa-solid fa-id-card"></i>
+          <input type="text" class="input-field" id="dui" placeholder="00000000-0" oninput="formatDui(this)">
+        </div>
+      </div>
+
+      <button class="btn-login" id="loginBtn" onclick="doLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> INGRESAR AL PORTAL
+      </button>
+
+      <button class="btn-login" id="posBtn" onclick="doLogin(true)" style="background:transparent;border:1px solid var(--border);color:var(--text);box-shadow:none;margin-top:8px">
+        <i class="fa-solid fa-cash-register"></i> ABRIR PUNTO DE VENTA (POS)
+      </button>
+
+      <div class="demo-creds">
+        <div>🔑 <strong>Administrador (Acceso Total):</strong></div>
+        <div>Email: <code>demo@modusferre.com</code> · Contraseña: <code>demo</code></div>
+        <div>DUI: <code>12345678-9</code> (PIN / Contraseña de operador: <code>1234</code>)</div>
+        <div style="margin-top:6px">👤 <strong>Vendedor (Solo POS e Inventario):</strong></div>
+        <div>DUI: <code>98765432-1</code> (PIN: <code>4321</code>)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo Box -->
+  <div class="demo-box">
+    <div class="demo-txt">
+      <h4>¿Primera vez ingresando?</h4>
+      <p>Crea el negocio de prueba con un catálogo ferretero inicial listo para vender.</p>
+    </div>
+    <button class="btn-demo-init" id="btnInit" onclick="inicializarBaseDatosDemo()">
+      <i class="fa-solid fa-database"></i> Inicializar Base de Datos Demo
+    </button>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ── CONFIGURACIÓN DE FIREBASE ──
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0AANDz31Ma5f403elI_TXGTiS-sYDwzM",
+      authDomain: "modus-fer.firebaseapp.com",
+      databaseURL: "https://modus-fer-default-rtdb.firebaseio.com",
+      projectId: "modus-fer",
+      storageBucket: "modus-fer.firebasestorage.app",
+      messagingSenderId: "254705172817",
+      appId: "1:254705172817:web:a6dc2225954ee8c31cd370",
+      measurementId: "G-J5HCJKF60Q"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function formatDui(inp) {
+      let v = inp.value.replace(/\D/g, '');
+      if (v.length > 8) {
+        inp.value = v.substring(0, 8) + '-' + v.substring(8, 9);
+      } else {
+        inp.value = v;
+      }
+    }
+
+    function toast(msg, type='ok') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.borderColor = type==='err' ? 'var(--danger)' : 'var(--success)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function doLogin(toPOS = false) {
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const dui = document.getElementById('dui').value.trim().replace(/\D/g, '');
+      const errBox = document.getElementById('err-box');
+      const btn = toPOS ? document.getElementById('posBtn') : document.getElementById('loginBtn');
+
+      if (!email || !pass || !dui) {
+        errBox.textContent = "Por favor completa todos los campos.";
+        errBox.style.display = 'block';
+        return;
+      }
+
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> VERIFICANDO...';
+
+      // 1. Validar Negocio por Email/Password
+      db.ref('negocios').once('value', (snap) => {
+        let nkey = null;
+        let nval = null;
+
+        snap.forEach((child) => {
+          const neg = child.val();
+          if (neg.info && neg.info.email === email && neg.info.password === pass) {
+            nkey = child.key;
+            nval = neg;
+          }
+        });
+
+        if (!nkey) {
+          errBox.textContent = "Usuario o contraseña incorrectos.";
+          errBox.style.display = 'block';
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+          return;
+        }
+
+        // 2. Validar Operador/Empleado por DUI
+        db.ref('negocios/' + nkey + '/empleados').once('value', (empSnap) => {
+          let emp = null;
+          let empKey = null;
+
+          empSnap.forEach((child) => {
+            const e = child.val();
+            const eDui = (e.dui || '').replace(/\D/g, '');
+            if (eDui === dui) {
+              emp = e;
+              empKey = child.key;
+            }
+          });
+
+          if (!emp) {
+            errBox.textContent = "El DUI ingresado no pertenece a un empleado de este negocio.";
+            errBox.style.display = 'block';
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            return;
+          }
+
+          // Guardar sesión y negocio
+          localStorage.setItem('negocioID', nkey);
+          
+          const session = {
+            tipo: (emp.rol === 'propietario' || emp.rol === 'admin') ? 'admin' : 'empleado',
+            nombre: emp.nombre || 'Operador',
+            rol: emp.rol || 'empleado',
+            empKey: empKey,
+            timestamp: Date.now()
+          };
+
+          localStorage.setItem('modus_session_' + nkey, JSON.stringify(session));
+          localStorage.setItem('lite_operador_' + nkey, JSON.stringify({
+            nombre: emp.nombre,
+            rol: emp.rol,
+            empKey: empKey,
+            timestamp: Date.now()
+          }));
+
+          toast('¡Inicio de sesión exitoso! Redireccionando...', 'ok');
+          setTimeout(() => {
+            window.location.href = (toPOS ? 'pos.html' : 'portal.html') + '?negocio=' + nkey;
+          }, 1000);
+        });
+      }, (err) => {
+        errBox.textContent = "Error al conectar con la base de datos: " + err.message;
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      });
+    }
+
+    function inicializarBaseDatosDemo() {
+      const btn = document.getElementById('btnInit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Inicializando...';
+
+      const nid = 'ferre-demo';
+      
+      const demoData = {
+        info: {
+          nombre: "Ferretería El Tornillo Feliz",
+          email: "demo@modusferre.com",
+          password: "demo",
+          nit: "0614-230590-101-5",
+          nrc: "254879-6",
+          giro: "Artículos de Ferretería y Pinturas",
+          direccion: "Av. Roosevelt N° 124, San Salvador, El Salvador",
+          dte_activo: true,
+          dte_user: "MH-PROD-DEMO-99",
+          dte_clave: "ClaveSecretaMinHac123",
+          dte_entorno: "prueba"
+        },
+        empleados: {
+          emp_01: {
+            nombre: "Carlos Rivas (Propietario)",
+            dui: "12345678-9",
+            pin: "1234",
+            rol: "propietario"
+          },
+          emp_02: {
+            nombre: "Ana Martínez (Vendedor)",
+            dui: "98765432-1",
+            pin: "4321",
+            rol: "empleado"
+          }
+        },
+        clientes: {
+          cli_01: {
+            nombre: "CLIENTE GENERAL",
+            dui: "00000000-0",
+            nit: "0000-000000-000-0",
+            nrc: "",
+            giro: "Consumidor Final",
+            telefono: "",
+            direccion: "San Salvador",
+            limite_credito: 0,
+            saldo_pendiente: 0
+          },
+          cli_02: {
+            nombre: "CONSTRUCTORA METAPAN S.A. DE C.V.",
+            dui: "09999999-9",
+            nit: "0210-220412-102-1",
+            nrc: "232321-4",
+            giro: "Construcción de Obras Civiles",
+            telefono: "2233-4455",
+            direccion: "Km 10 Carretera al Norte, Apopa",
+            limite_credito: 5000.00,
+            dias_credito: 30,
+            saldo_pendiente: 750.00
+          },
+          cli_03: {
+            nombre: "FERNANDO LÓPEZ ALVARADO",
+            dui: "02456789-5",
+            nit: "0614-140285-101-3",
+            nrc: "",
+            giro: "Carpintería y Talleres",
+            telefono: "7766-5544",
+            direccion: "Urbanización Madre Selva, Santa Tecla",
+            limite_credito: 800.00,
+            dias_credito: 15,
+            saldo_pendiente: 120.00
+          }
+        },
+        proveedores: {
+          prov_01: {
+            nombre: "DISTRIBUIDORA TRUPER EL SALVADOR",
+            nit: "0614-010190-101-8",
+            nrc: "14785-2",
+            giro: "Distribución de Herramientas y Ferretería",
+            contacto_nombre: "Jorge Benítez",
+            contacto_telefono: "2500-1200",
+            direccion: "Zona Industrial Plan de la Laguna",
+            marcas_distribuidas: "Truper, Pretul, Volteck, Fiero"
+          },
+          prov_02: {
+            nombre: "CEMENTO PROGRESO / METAPÁN",
+            nit: "0210-150880-101-2",
+            nrc: "25879-1",
+            giro: "Fabricación y Venta de Cemento",
+            contacto_nombre: "María Elena Díaz",
+            contacto_telefono: "2480-9000",
+            direccion: "Metapán, Santa Ana",
+            marcas_distribuidas: "Progreso, Metapán, Multibase"
+          }
+        },
+        productos: {
+          "HERRAMIENTAS": [
+            {
+              sku: "7501151800109",
+              n: "Martillo de Uña 16oz Truper",
+              p: 12.50,
+              costo: 7.90,
+              stock: 35,
+              minimo: 5,
+              ideal: 20,
+              maximo: 50,
+              marca: "Truper",
+              subcat: "Martillos",
+              unidad_pr: "Unidad",
+              imagen: "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=200",
+              precio_contado: 12.50,
+              precio_credito: 13.50,
+              precio_mayorista: 11.20,
+              precio_distribuidor: 10.50,
+              precio_especial: 11.90,
+              serie_control: false,
+              lote_control: false
+            },
+            {
+              sku: "7501151828554",
+              n: "Taladro Rotativo 1/2 Profesional 650W",
+              p: 65.00,
+              costo: 42.00,
+              stock: 8,
+              minimo: 2,
+              ideal: 8,
+              maximo: 15,
+              marca: "Truper",
+              subcat: "Herramientas Eléctricas",
+              unidad_pr: "Unidad",
+              imagen: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=200",
+              precio_contado: 65.00,
+              precio_credito: 69.00,
+              precio_mayorista: 58.00,
+              precio_distribuidor: 54.00,
+              precio_especial: 60.00,
+              serie_control: true,
+              lote_control: false
+            }
+          ],
+          "CONSTRUCCIÓN": [
+            {
+              sku: "7401122334401",
+              n: "Cemento Metapán Portland Gris 42.5kg",
+              p: 9.80,
+              costo: 7.20,
+              stock: 200,
+              minimo: 20,
+              ideal: 150,
+              maximo: 500,
+              marca: "Metapán",
+              subcat: "Cementos",
+              unidad_pr: "Bolsa",
+              imagen: "https://images.unsplash.com/photo-1517646287270-a5a9ca602e5c?w=200",
+              precio_contado: 9.80,
+              precio_credito: 10.50,
+              precio_mayorista: 8.90,
+              precio_distribuidor: 8.50,
+              precio_especial: 9.20,
+              serie_control: false,
+              lote_control: true
+            },
+            {
+              sku: "CON-HIERRO-38",
+              n: "Varilla de Hierro Corrugado 3/8 Grado 40 (6m)",
+              p: 4.95,
+              costo: 3.10,
+              stock: 450,
+              minimo: 50,
+              ideal: 300,
+              maximo: 1000,
+              marca: "Tungsten",
+              subcat: "Hierro",
+              unidad_pr: "Unidad",
+              imagen: "",
+              precio_contado: 4.95,
+              precio_credito: 5.50,
+              precio_mayorista: 4.40,
+              precio_distribuidor: 4.10,
+              precio_especial: 4.60,
+              serie_control: false,
+              lote_control: false
+            }
+          ],
+          "ELECTRICIDAD": [
+            {
+              sku: "7501151833442",
+              n: "Cable Eléctrico THHN N°12 Volteck",
+              p: 45.00,
+              costo: 28.50,
+              stock: 25,
+              minimo: 3,
+              ideal: 15,
+              maximo: 40,
+              marca: "Volteck",
+              subcat: "Cableado",
+              unidad_pr: "Rollo",
+              unidad_sec: "Metro",
+              factor_conversion: 100,
+              imagen: "",
+              precio_contado: 45.00,
+              precio_credito: 49.00,
+              precio_mayorista: 40.00,
+              precio_distribuidor: 38.00,
+              precio_especial: 41.50,
+              serie_control: false,
+              lote_control: false
+            }
+          ],
+          "PLOMERÍA": [
+            {
+              sku: "7501151877621",
+              n: "Tubo PVC Presión 1/2 x 6m 250 PSI",
+              p: 3.25,
+              costo: 1.80,
+              stock: 120,
+              minimo: 15,
+              ideal: 80,
+              maximo: 200,
+              marca: "Amanco",
+              subcat: "Tuberías",
+              unidad_pr: "Tubo",
+              unidad_sec: "Pie",
+              factor_conversion: 20,
+              imagen: "",
+              precio_contado: 3.25,
+              precio_credito: 3.75,
+              precio_mayorista: 2.90,
+              precio_distribuidor: 2.65,
+              precio_especial: 3.00,
+              serie_control: false,
+              lote_control: false
+            }
+          ],
+          "PINTURAS": [
+            {
+              sku: "035777894215",
+              n: "Pintura Lanco Máxima Latex Satinada Blanca",
+              p: 38.00,
+              costo: 22.00,
+              stock: 18,
+              minimo: 4,
+              ideal: 15,
+              maximo: 30,
+              marca: "Lanco",
+              subcat: "Pinturas",
+              unidad_pr: "Galón",
+              imagen: "",
+              precio_contado: 38.00,
+              precio_credito: 42.00,
+              precio_mayorista: 34.00,
+              precio_distribuidor: 31.00,
+              precio_especial: 35.00,
+              serie_control: false,
+              lote_control: true
+            }
+          ]
+        },
+        bodegas: {
+          "HERRAMIENTAS_0": { principal: 25, secundaria: 5, sucursal: 3, exhibicion: 2 },
+          "HERRAMIENTAS_1": { principal: 5, secundaria: 2, sucursal: 0, exhibicion: 1 },
+          "CONSTRUCCIÓN_0": { principal: 150, secundaria: 40, sucursal: 5, exhibicion: 5 },
+          "CONSTRUCCIÓN_1": { principal: 300, secundaria: 100, sucursal: 20, exhibicion: 30 },
+          "ELECTRICIDAD_0": { principal: 20, secundaria: 3, sucursal: 1, exhibicion: 1 },
+          "PLOMERÍA_0": { principal: 90, secundaria: 20, sucursal: 5, exhibicion: 5 },
+          "PINTURAS_0": { principal: 12, secundaria: 3, sucursal: 1, exhibicion: 2 }
+        },
+        lotes: {
+          "lote_cemento_01": {
+            id: "lote_cemento_01",
+            producto_ref: "CONSTRUCCIÓN_0",
+            lote: "MET-2026-B1",
+            fecha_vencimiento: "2026-07-20",
+            stock: 140
+          },
+          "lote_pintura_01": {
+            id: "lote_pintura_01",
+            producto_ref: "PINTURAS_0",
+            lote: "LAN-WHITE-01",
+            fecha_vencimiento: "2027-04-18",
+            stock: 15
+          }
+        },
+        series: {
+          "SN-TALADRO-771": {
+            numero_serie: "SN-TALADRO-771",
+            producto_ref: "HERRAMIENTAS_1",
+            garantia_meses: 12,
+            estado: "Disponible"
+          },
+          "SN-TALADRO-772": {
+            numero_serie: "SN-TALADRO-772",
+            producto_ref: "HERRAMIENTAS_1",
+            garantia_meses: 12,
+            estado: "Disponible"
+          },
+          "SN-TALADRO-773": {
+            numero_serie: "SN-TALADRO-773",
+            producto_ref: "HERRAMIENTAS_1",
+            garantia_meses: 12,
+            estado: "Disponible"
+          }
+        },
+        kardex: {
+          "k_01": {
+            fecha: new Date().toISOString(),
+            producto: "Martillo de Uña 16oz Truper",
+            tipo: "Ajuste",
+            cantidad: 35,
+            bodega: "Principal",
+            origen_destino: "Carga Inicial de Inventario",
+            usuario: "Carlos R."
+          },
+          "k_02": {
+            fecha: new Date().toISOString(),
+            producto: "Taladro Rotativo 1/2 Profesional 650W",
+            tipo: "Ajuste",
+            cantidad: 8,
+            bodega: "Principal",
+            origen_destino: "Carga Inicial de Inventario",
+            usuario: "Carlos R."
+          }
+        },
+
+        ventas_demo_data: {
+          "VTA_001": {
+            orden: "FS260601-090000",
+            fecha: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString(),
+            timestamp: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(),
+            cliente: "CLIENTE GENERAL",
+            total: 125.50,
+            abono: 125.50,
+            forma_pago: "efectivo",
+            estado: "completado",
+            items: [
+              { n: "Martillo de Una 16oz", cantidad: 2, precio: 42.50, subtotal: 85.00 },
+              { n: "Tornillos 1/2 x 2 caja", cantidad: 1, precio: 40.50, subtotal: 40.50 }
+            ]
+          },
+          "VTA_002": {
+            orden: "FS260605-140000",
+            fecha: new Date(new Date().getFullYear(), new Date().getMonth(), 5).toISOString(),
+            timestamp: new Date(new Date().getFullYear(), new Date().getMonth(), 5).getTime(),
+            cliente: "CONSTRUCTORA METAPAN S.A. DE C.V.",
+            total: 520.00,
+            abono: 0,
+            forma_pago: "credito",
+            estado: "completado",
+            items: [
+              { n: "Cemento Metapan Portland 42.5kg", cantidad: 10, precio: 19.00, subtotal: 190.00 },
+              { n: "Tubo PVC 1/2 x 6m", cantidad: 100, precio: 3.30, subtotal: 330.00 }
+            ]
+          },
+          "VTA_003": {
+            orden: "FS260610-110000",
+            fecha: new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString(),
+            timestamp: new Date(new Date().getFullYear(), new Date().getMonth(), 10).getTime(),
+            cliente: "FERNANDO LOPEZ ALVARADO",
+            total: 76.00,
+            abono: 76.00,
+            forma_pago: "tarjeta",
+            estado: "completado",
+            items: [
+              { n: "Pintura Lanco Latex Blanca Galon", cantidad: 2, precio: 38.00, subtotal: 76.00 }
+            ]
+          }
+        },
+        productos_globales: {
+          "7501151800109": {
+            codigo_barras: "7501151800109",
+            descripcion: "Martillo de Uña 16oz Truper",
+            marca: "Truper",
+            categoria: "HERRAMIENTAS",
+            imagen: "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=200"
+          },
+          "7501151828554": {
+            codigo_barras: "7501151828554",
+            descripcion: "Taladro Rotativo 1/2 Profesional 650W Truper",
+            marca: "Truper",
+            categoria: "HERRAMIENTAS",
+            imagen: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=200"
+          },
+          "7401122334401": {
+            codigo_barras: "7401122334401",
+            descripcion: "Cemento Metapán Portland Gris 42.5kg",
+            marca: "Metapán",
+            categoria: "CONSTRUCCIÓN",
+            imagen: "https://images.unsplash.com/photo-1517646287270-a5a9ca602e5c?w=200"
+          }
+        }
+      };
+
+      // Guardar todos los nodos en businesses/ferre-demo
+      db.ref('negocios/' + nid).set({
+        info: demoData.info,
+        empleados: demoData.empleados,
+        clientes: demoData.clientes,
+        proveedores: demoData.proveedores,
+        productos: (window.productosAmpliados || demoData.productos),
+        bodegas: demoData.bodegas,
+        lotes: demoData.lotes,
+        series: demoData.series,
+        kardex: demoData.kardex,
+        ventas: demoData.ventas_demo_data
+      }).then(() => {
+        // También guardar en el nodo global
+        db.ref('productos_globales').update(window.productosGlobalesAmpliados || demoData.productos_globales).then(() => {
+          toast('¡Base de Datos Demo Inicializada con éxito!', 'ok');
+          document.getElementById('email').value = "demo@modusferre.com";
+          document.getElementById('password').value = "demo";
+          document.getElementById('dui').value = "12345678-9";
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-database"></i> Inicializar Base de Datos Demo';
+        });
+      }).catch((e) => {
+        toast('Error al inicializar: ' + e.message, 'err');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-database"></i> Inicializar Base de Datos Demo';
+      });
+    }
+
+    // Auto-completar si ya hay credenciales en cache
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('modus_saved_creds');
+      if (saved) {
+        try {
+          const c = JSON.parse(saved);
+          document.getElementById('email').value = c.email || '';
+          document.getElementById('password').value = c.pass || '';
+          document.getElementById('dui').value = c.dui || '';
+        } catch(e) {}
+      }
+    });
+  </script>
+</body>
+</html>

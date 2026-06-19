@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MODUS · Inventario</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<style>
+:root {
+  --green:#10B981; --green-d:#059669; --green-l:rgba(16,185,129,.15);
+  --amber:#F59E0B; --amber-l:rgba(245,158,11,.15);
+  --red:#EF4444;   --red-l:rgba(239,68,68,.15);
+  --blue:#3B82F6;  --blue-l:rgba(59,130,246,.12);
+  --indigo:#6366f1;--indigo-l:rgba(99,102,241,.15);
+  --ink:#F8FAFC; --muted:#94A3B8; --sub:#64748B;
+  --bd:rgba(255,255,255,0.08);
+  --bg:#020617; --surface:#0F172A; --surface-2:#1E293B;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --font:'DM Sans',sans-serif;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.4);
+  --shadow-md:0 12px 30px rgba(0,0,0,.55);
+  --shadow-lg:0 24px 56px rgba(0,0,0,.65);
+  --grad-green:linear-gradient(135deg,#10B981,#059669);
+  --grad-amber:linear-gradient(135deg,#F59E0B,#D97706);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body,html{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(ellipse at 0% 0%,rgba(16,185,129,.07) 0,transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(59,130,246,.07) 0,transparent 55%)}
+
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top)}
+
+/* ── HEADER ── */
+.top-nav{background:rgba(15,23,42,.9);backdrop-filter:blur(20px);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);position:relative;z-index:100}
+.tn-logo-box{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--grad-green);color:#fff;border-radius:12px;font-size:16px;font-weight:900;box-shadow:0 4px 14px rgba(16,185,129,.35);flex-shrink:0}
+.tn-biz-info{flex:1;margin-left:12px;min-width:0}
+.tn-biz-name{font-size:15px;font-weight:900;color:var(--ink)}
+.tn-sub{font-size:10px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
+.tn-actions{display:flex;gap:9px}
+.tn-btn{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:var(--surface-2);color:var(--ink);display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;transition:.15s;font-family:inherit}
+.tn-btn:active{transform:scale(.95)}
+.tn-btn.primary{background:var(--grad-green);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(16,185,129,.3)}
+.tn-btn.scan{background:var(--grad-amber);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(245,158,11,.3)}
+
+/* ── TOOLBAR ── */
+.toolbar{background:rgba(2,6,23,.6);backdrop-filter:blur(14px);padding:14px 22px 10px;border-bottom:1px solid var(--bd);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.search-box{background:var(--surface-2);border:1px solid var(--bd);border-radius:13px;padding:11px 16px;display:flex;align-items:center;gap:10px;flex:1;min-width:220px;max-width:420px;transition:.2s}
+.search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 4px var(--green-l)}
+.search-box i{color:var(--sub);font-size:14px}
+.search-box input{border:none;background:transparent;outline:none;font-family:inherit;font-size:14px;color:var(--ink);flex:1}
+.search-box input::placeholder{color:var(--sub)}
+.cat-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-pill{padding:8px 18px;border-radius:20px;border:1px solid var(--bd);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.18s;flex-shrink:0}
+.cat-pill.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 14px rgba(16,185,129,.3)}
+.cat-pill.add-cat{border-style:dashed;color:var(--amber);border-color:rgba(245,158,11,.4)}
+
+.stats-row{display:flex;gap:10px;padding:0 22px 14px;flex-wrap:wrap}
+.stat-chip{background:var(--surface-2);border:1px solid var(--bd);border-radius:13px;padding:9px 16px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800}
+.stat-chip i{font-size:13px}
+.stat-chip.tot{color:var(--blue)}
+.stat-chip.low{color:var(--amber)}
+.stat-chip.out{color:var(--red)}
+
+/* ── GRID DE PRODUCTOS ── */
+#inv-viewport{flex:1;overflow-y:auto;padding:18px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;align-content:start;-webkit-overflow-scrolling:touch}
+.prod-card{border-radius:22px;padding:16px;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;justify-content:space-between;min-height:148px;position:relative;transition:transform .12s cubic-bezier(.25,.8,.25,1);overflow:hidden;cursor:pointer}
+.prod-card:active{transform:scale(.96)}
+.prod-card:nth-child(6n+1){background:linear-gradient(145deg,#1e3a8a,#3b82f6)}
+.prod-card:nth-child(6n+2){background:linear-gradient(145deg,#064e3b,#10b981)}
+.prod-card:nth-child(6n+3){background:linear-gradient(145deg,#7c2d12,#ea580c)}
+.prod-card:nth-child(6n+4){background:linear-gradient(145deg,#4c1d95,#8b5cf6)}
+.prod-card:nth-child(6n+5){background:linear-gradient(145deg,#701a75,#d946ef)}
+.prod-card:nth-child(6n+6){background:linear-gradient(145deg,#7f1d1d,#ef4444)}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pc-name{font-size:14px;font-weight:800;color:#fff;line-height:1.25;flex:1}
+.pc-stock-badge{font-size:10px;font-weight:900;padding:4px 9px;border-radius:9px;background:rgba(255,255,255,.22);color:#fff;flex-shrink:0;white-space:nowrap}
+.pc-stock-badge.low{background:rgba(245,158,11,.85)}
+.pc-stock-badge.out{background:rgba(239,68,68,.9)}
+.pc-mid{font-size:10px;color:rgba(255,255,255,.65);font-weight:700;margin-top:6px;display:flex;align-items:center;gap:5px}
+.pc-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.pc-price{font-size:18px;font-weight:900;color:rgba(255,255,255,.97)}
+.pc-actions{display:flex;gap:6px}
+.pc-act-btn{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+
+.add-card{border-radius:22px;border:2px dashed rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:148px;cursor:pointer;color:var(--sub);transition:.15s;background:rgba(255,255,255,.02)}
+.add-card:active{transform:scale(.96);border-color:var(--green);color:var(--green);background:var(--green-l)}
+.add-card i{font-size:26px}
+.add-card span{font-size:12px;font-weight:800}
+
+/* ── MODAL PRODUCTO ── */
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.85);backdrop-filter:blur(16px);z-index:2000;display:none;align-items:center;justify-content:center;padding:24px}
+.ov.open{display:flex}
+.mbox{background:var(--surface);border:1px solid var(--bd);border-radius:26px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:28px;box-shadow:var(--shadow-lg);animation:scaleUp .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes scaleUp{from{transform:scale(.9) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.mbox-hero{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.mbox-hero-icon{width:50px;height:50px;border-radius:15px;background:var(--grad-green);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 8px 22px rgba(16,185,129,.3)}
+.mbox-hero-title{font-size:18px;font-weight:900;color:var(--ink)}
+.mbox-hero-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.inp-row{margin-bottom:15px;position:relative}
+.inp-lbl{font-size:9px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:6px}
+.inp-val{width:100%;padding:13px 16px;border-radius:13px;border:1.5px solid var(--bd);font-family:inherit;font-size:14px;font-weight:600;outline:none;background:var(--surface-2);color:var(--ink);transition:.2s}
+.inp-val:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--green-l)}
+.inp-val::placeholder{color:var(--sub)}
+select.inp-val option{background:#1E293B}
+.inp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.barcode-row{display:flex;gap:8px}
+.barcode-row .inp-val{flex:1}
+.btn-scan-mini{width:46px;height:46px;border-radius:13px;border:none;background:var(--grad-amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.3)}
+
+.stock-stepper{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1.5px solid var(--bd);border-radius:13px;padding:6px}
+.stock-btn{width:38px;height:38px;border-radius:10px;border:none;background:var(--bg);color:var(--ink);font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.stock-val{flex:1;text-align:center;font-size:20px;font-weight:900;color:var(--green)}
+
+.btn-row{display:flex;gap:10px;margin-top:18px}
+.btn-mbox{flex:1;padding:14px;border-radius:14px;border:1.5px solid var(--bd);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+.btn-mbox.ghost{background:transparent;color:var(--muted)}
+.btn-mbox.ghost:active{background:var(--surface-2)}
+.btn-mbox.danger{background:var(--red-l);color:var(--red);border-color:rgba(239,68,68,.3)}
+.btn-mbox.primary{background:var(--grad-green);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(16,185,129,.3)}
+
+/* ── MODAL CATEGORÍA ── */
+.cat-color-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cat-color-dot{width:38px;height:38px;border-radius:11px;cursor:pointer;border:2px solid transparent;transition:.15s;flex-shrink:0}
+.cat-color-dot.sel{border-color:#fff;transform:scale(1.12)}
+
+/* ── SCANNER MODAL (cámara) ── */
+#ov-scanner{background:rgba(2,6,23,.96)}
+.scan-frame{position:relative;width:100%;max-width:420px;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:4/3}
+#scan-video{width:100%;height:100%;object-fit:cover}
+.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.scan-box{width:70%;height:40%;border:3px solid var(--green);border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.scan-hint{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;font-weight:600}
+.scan-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(15,23,42,.8);border:1px solid var(--bd);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}
+.scan-status{position:absolute;bottom:16px;left:16px;right:16px;background:rgba(15,23,42,.85);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--green);font-weight:800;text-align:center;display:none}
+.scan-status.show{display:block}
+
+/* ── MISC ── */
+.empty{text-align:center;padding:90px 30px;color:var(--sub);font-weight:600;font-size:14px;grid-column:1/-1}
+.empty i{font-size:46px;margin-bottom:16px;opacity:.18;display:block}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--bd);color:var(--ink);padding:13px 26px;border-radius:16px;font-size:13px;font-weight:800;z-index:9999;display:none;box-shadow:0 10px 34px rgba(0,0,0,.45);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="top-nav">
+    <div style="display:flex;align-items:center;min-width:0">
+      <div class="tn-logo-box">M</div>
+      <div class="tn-biz-info">
+        <div class="tn-biz-name" id="biz-label">MODUS Pro</div>
+        <div class="tn-sub">📦 Control de Inventario</div>
+      </div>
+    </div>
+    <div class="tn-actions">
+      <button class="tn-btn scan" onclick="abrirScanner('buscar')"><i class="fa-solid fa-barcode"></i> Escanear</button>
+      <button class="tn-btn primary" onclick="abrirProducto()"><i class="fa-solid fa-plus"></i> Producto</button>
+      <button class="tn-btn" onclick="window.location.href='portal.html'+window.location.search"><i class="fa-solid fa-house"></i></button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Buscar por nombre o código de barras..." oninput="filtrar(this.value)" id="inv-search">
+    </div>
+    <div class="cat-strip" id="cat-list"><button class="cat-pill active">Todos</button></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip tot"><i class="fa-solid fa-boxes-stacked"></i> <span id="st-total">0</span> productos</div>
+    <div class="stat-chip low"><i class="fa-solid fa-triangle-exclamation"></i> <span id="st-low">0</span> stock bajo</div>
+    <div class="stat-chip out"><i class="fa-solid fa-ban"></i> <span id="st-out">0</span> agotados</div>
+  </div>
+
+  <div id="inv-viewport">
+    <div class="empty"><i class="fa-solid fa-box-open"></i>Cargando inventario...</div>
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="ov" id="ov-prod">
+  <div class="mbox">
+    <div class="mbox-hero">
+      <div class="mbox-hero-icon" id="prod-modal-icon">📦</div>
+      <div>
+        <div class="mbox-hero-title" id="prod-modal-title">Nuevo Producto</div>
+        <div class="mbox-hero-sub">Completa los datos del producto</div>
+      </div>
+    </div>
+
+    <div class="inp-row">
+      <label class="inp-lbl">Nombre del Producto</label>
+      <input class="inp-val" id="p-nombre" placeholder="Ej: Coca-Cola 600ml">
+    </div>
+
+    <div class="inp-row">
+      <label class="inp-lbl">Categoría</label>
+      <select class="inp-val" id="p-cat"></select>
+    </div>
+
+    <div class="inp-grid2">
+      <div class="inp-row">
+        <label class="inp-lbl">Precio de Venta</label>
+        <input class="inp-val" id="p-precio" type="number" step="0.01" placeholder="0.00">
+      </div>
+      <div class="inp-row">
+        <label class="inp-lbl">Costo (opcional)</label>
+        <input class="inp-val" id="p-costo" type="number" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+
+    <div class="inp-row">
+      <label class="inp-lbl">Código de Barras / SKU</label>
+      <div class="barcode-row">
+        <input class="inp-val" id="p-codigo" placeholder="Escanea o escribe el código...">
+        <button class="btn-scan-mini" onclick="abrirScanner('producto')"><i class="fa-solid fa-barcode"></i></button>
+      </div>
+    </div>
+
+    <div class="inp-row">
+      <label class="inp-lbl">Stock Actual</label>
+      <div class="stock-stepper">
+        <button class="stock-btn" onclick="ajustarStock(-1)">−</button>
+        <div class="stock-val" id="p-stock-display">0</div>
+        <button class="stock-btn" onclick="ajustarStock(1)">+</button>
+      </div>
+      <input type="hidden" id="p-stock" value="0">
+    </div>
+
+    <div class="inp-row">
+      <label class="inp-lbl">Stock Mínimo (alerta)</label>
+      <input class="inp-val" id="p-stock-min" type="number" placeholder="5" value="5">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-mbox danger" id="btn-del-prod" onclick="eliminarProducto()" style="display:none">
+        <i class="fa-solid fa-trash" style="margin-right:6px"></i>Eliminar
+      </button>
+      <button class="btn-mbox ghost" onclick="document.getElementById('ov-prod').classList.remove('open')">Cancelar</button>
+      <button class="btn-mbox primary" onclick="guardarProducto()">
+        <i class="fa-solid fa-circle-check" style="margin-right:6px"></i>Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CATEGORÍA -->
+<div class="ov" id="ov-cat">
+  <div class="mbox" style="max-width:380px">
+    <div class="mbox-hero">
+      <div class="mbox-hero-icon" style="background:var(--grad-amber)">🏷️</div>
+      <div>
+        <div class="mbox-hero-title">Nueva Categoría</div>
+        <div class="mbox-hero-sub">Agrupa tus productos</div>
+      </div>
+    </div>
+    <div class="inp-row">
+      <label class="inp-lbl">Nombre de Categoría</label>
+      <input class="inp-val" id="cat-nombre" placeholder="Ej: BEBIDAS">
+    </div>
+    <div class="btn-row">
+      <button class="btn-mbox ghost" onclick="document.getElementById('ov-cat').classList.remove('open')">Cancelar</button>
+      <button class="btn-mbox primary" onclick="crearCategoria()"><i class="fa-solid fa-circle-check" style="margin-right:6px"></i>Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCANNER MODAL -->
+<div class="ov" id="ov-scanner">
+  <div style="display:flex;flex-direction:column;align-items:center;width:100%">
+    <div class="scan-frame">
+      <video id="scan-video" autoplay playsinline muted></video>
+      <div class="scan-overlay"><div class="scan-box"></div></div>
+      <button class="scan-close" onclick="cerrarScanner()"><i class="fa-solid fa-xmark"></i></button>
+      <div class="scan-status" id="scan-status"></div>
+    </div>
+    <div class="scan-hint" id="scan-hint">Apunta la cámara al código de barras</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
+<script>
+const FB={apiKey:"AIzaSyBoM-hQcdhJxfeODu848q2D1AYsa1dvRqQ",authDomain:"ventas-id-43ff8.firebaseapp.com",databaseURL:"https://ventas-id-43ff8-default-rtdb.firebaseio.com",projectId:"ventas-id-43ff8",storageBucket:"ventas-id-43ff8.firebasestorage.app",messagingSenderId:"898228544993",appId:"1:898228544993:web:06658053096e51cdfa5ea0"};
+if(!firebase.apps.length)firebase.initializeApp(FB);
+const db=firebase.database(), negID=new URLSearchParams(window.location.search).get('negocio')||localStorage.getItem('negocioID');
+if(!negID)window.location.href='portal.html';
+
+let _prods=[], _cats=[], _biz={}, _catA='', _query='', _editId=null, _editCat=null, _scanMode='', _codeReader=null;
+
+async function init(){
+  db.ref(`negocios/${negID}/info`).once('value',s=>{ _biz=s.val()||{}; if(_biz.nombre) document.getElementById('biz-label').textContent=_biz.nombre; });
+  db.ref(`negocios/${negID}/productos`).on('value',s=>{
+    _prods=[]; _cats=[];
+    s.forEach(c=>{
+      const cn=c.key; _cats.push(cn);
+      c.forEach(p=>{
+        const d=p.val();
+        if(d&&typeof d==='object') _prods.push({id:p.key,cat:cn,nombre:d.n||d.nombre||'',precio:parseFloat(d.p||d.precio||0),costo:parseFloat(d.costo||0),stock:d.stock||0,stockMin:d.stockMin!=null?d.stockMin:5,codigo:d.codigo||''});
+      });
+    });
+    renderCats(); renderGrid(); renderStats();
+  });
+}
+
+/* ══════════════════════════════════
+   CATEGORÍAS
+   ══════════════════════════════════ */
+function renderCats(){
+  const w=document.getElementById('cat-list');
+  let h=`<button class="cat-pill ${_catA===''?'active':''}" onclick="setCat('')">Todos</button>`;
+  h+=_cats.sort().map(c=>`<button class="cat-pill ${_catA===c?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  h+=`<button class="cat-pill add-cat" onclick="abrirCategoria()"><i class="fa-solid fa-plus"></i> Categoría</button>`;
+  w.innerHTML=h;
+
+  const sel=document.getElementById('p-cat');
+  sel.innerHTML=_cats.sort().map(c=>`<option value="${c}">${c}</option>`).join('')+'<option value="__nueva__">+ Nueva categoría...</option>';
+}
+function setCat(c){_catA=c; renderCats(); renderGrid();}
+function abrirCategoria(){ document.getElementById('cat-nombre').value=''; document.getElementById('ov-cat').classList.add('open'); }
+async function crearCategoria(){
+  const n=(document.getElementById('cat-nombre').value||'').trim().toUpperCase();
+  if(!n){ toast('Ingresa un nombre','err'); return; }
+  // crear categoría con un placeholder vacío que luego se sobreescribe al guardar el primer producto
+  if(!_cats.includes(n)){ _cats.push(n); }
+  document.getElementById('ov-cat').classList.remove('open');
+  setCat(n);
+  toast('🏷️ Categoría "'+n+'" lista — agrega tu primer producto');
+  renderCats();
+}
+
+/* ══════════════════════════════════
+   GRID / FILTROS
+   ══════════════════════════════════ */
+function filtrar(v){_query=v.toLowerCase(); renderGrid();}
+function renderStats(){
+  document.getElementById('st-total').textContent=_prods.length;
+  document.getElementById('st-low').textContent=_prods.filter(p=>p.stock>0&&p.stock<=p.stockMin).length;
+  document.getElementById('st-out').textContent=_prods.filter(p=>p.stock<=0).length;
+}
+function renderGrid(){
+  const vp=document.getElementById('inv-viewport'); let f=_prods;
+  if(_catA) f=f.filter(p=>p.cat===_catA);
+  if(_query) f=f.filter(p=>p.nombre.toLowerCase().includes(_query)||(p.codigo||'').includes(_query));
+
+  let h=f.map(p=>{
+    const badgeCls = p.stock<=0?'out':p.stock<=p.stockMin?'low':'';
+    const badgeTxt = p.stock<=0?'AGOTADO':'Stock: '+p.stock;
+    return `<div class="prod-card" onclick="editarProducto('${p.id}','${p.cat}')">
+      <div class="pc-top">
+        <div class="pc-name">${p.nombre}</div>
+        <div class="pc-stock-badge ${badgeCls}">${badgeTxt}</div>
+      </div>
+      <div class="pc-mid">${p.codigo?`<i class="fa-solid fa-barcode"></i> ${p.codigo}`:`<i class="fa-solid fa-tag"></i> ${p.cat}`}</div>
+      <div class="pc-bottom">
+        <div class="pc-price">$${p.precio.toFixed(2)}</div>
+        <div class="pc-actions">
+          <div class="pc-act-btn" onclick="event.stopPropagation();ajustarStockRapido('${p.id}','${p.cat}',1)"><i class="fa-solid fa-plus"></i></div>
+          <div class="pc-act-btn" onclick="event.stopPropagation();ajustarStockRapido('${p.id}','${p.cat}',-1)"><i class="fa-solid fa-minus"></i></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  h+=`<div class="add-card" onclick="abrirProducto()"><i class="fa-solid fa-circle-plus"></i><span>Agregar Producto</span></div>`;
+
+  if(!f.length && !_query && !_catA) h=`<div class="empty"><i class="fa-solid fa-box-open"></i>Sin productos aún<br><br></div>`+h;
+  vp.innerHTML=h;
+}
+
+function ajustarStockRapido(id,cat,delta){
+  db.ref(`negocios/${negID}/productos/${cat}/${id}/stock`).transaction(c=>Math.max(0,(c||0)+delta));
+  toast(delta>0?'➕ Stock incrementado':'➖ Stock reducido');
+}
+
+/* ══════════════════════════════════
+   MODAL PRODUCTO (crear / editar)
+   ══════════════════════════════════ */
+function abrirProducto(){
+  _editId=null; _editCat=null;
+  document.getElementById('prod-modal-title').textContent='Nuevo Producto';
+  document.getElementById('prod-modal-icon').textContent='📦';
+  document.getElementById('p-nombre').value='';
+  document.getElementById('p-precio').value='';
+  document.getElementById('p-costo').value='';
+  document.getElementById('p-codigo').value='';
+  document.getElementById('p-stock').value=0;
+  document.getElementById('p-stock-display').textContent=0;
+  document.getElementById('p-stock-min').value=5;
+  document.getElementById('btn-del-prod').style.display='none';
+  renderCats();
+  if(_catA) document.getElementById('p-cat').value=_catA;
+  document.getElementById('ov-prod').classList.add('open');
+}
+
+function editarProducto(id,cat){
+  const p=_prods.find(x=>x.id===id&&x.cat===cat); if(!p)return;
+  _editId=id; _editCat=cat;
+  document.getElementById('prod-modal-title').textContent='Editar Producto';
+  document.getElementById('prod-modal-icon').textContent='✏️';
+  document.getElementById('p-nombre').value=p.nombre;
+  renderCats();
+  document.getElementById('p-cat').value=p.cat;
+  document.getElementById('p-precio').value=p.precio;
+  document.getElementById('p-costo').value=p.costo||'';
+  document.getElementById('p-codigo').value=p.codigo||'';
+  document.getElementById('p-stock').value=p.stock;
+  document.getElementById('p-stock-display').textContent=p.stock;
+  document.getElementById('p-stock-min').value=p.stockMin;
+  document.getElementById('btn-del-prod').style.display='block';
+  document.getElementById('ov-prod').classList.add('open');
+}
+
+function ajustarStock(delta){
+  const inp=document.getElementById('p-stock');
+  const v=Math.max(0,(parseInt(inp.value)||0)+delta);
+  inp.value=v; document.getElementById('p-stock-display').textContent=v;
+}
+
+async function guardarProducto(){
+  const nombre=(document.getElementById('p-nombre').value||'').trim();
+  let cat=document.getElementById('p-cat').value;
+  const precio=parseFloat(document.getElementById('p-precio').value)||0;
+  const costo=parseFloat(document.getElementById('p-costo').value)||0;
+  const codigo=(document.getElementById('p-codigo').value||'').trim();
+  const stock=parseInt(document.getElementById('p-stock').value)||0;
+  const stockMin=parseInt(document.getElementById('p-stock-min').value)||5;
+
+  if(!nombre){ toast('Ingresa el nombre del producto','err'); return; }
+  if(cat==='__nueva__' || !cat){ toast('Selecciona o crea una categoría','err'); return; }
+  if(precio<=0){ toast('Ingresa un precio válido','err'); return; }
+
+  const data={n:nombre,p:precio,costo,stock,stockMin,codigo};
+
+  try{
+    if(_editId && _editCat){
+      if(_editCat!==cat){
+        // movió de categoría: eliminar de la anterior y crear en la nueva
+        await db.ref(`negocios/${negID}/productos/${_editCat}/${_editId}`).remove();
+        await db.ref(`negocios/${negID}/productos/${cat}/${_editId}`).set(data);
+      } else {
+        await db.ref(`negocios/${negID}/productos/${cat}/${_editId}`).update(data);
+      }
+      toast('✅ Producto actualizado');
+    } else {
+      await db.ref(`negocios/${negID}/productos/${cat}`).push(data);
+      toast('✅ Producto creado');
+    }
+    document.getElementById('ov-prod').classList.remove('open');
+  }catch(e){ toast('❌ Error al guardar','err'); }
+}
+
+async function eliminarProducto(){
+  if(!_editId||!_editCat)return;
+  if(confirm('¿Eliminar este producto definitivamente?')){
+    await db.ref(`negocios/${negID}/productos/${_editCat}/${_editId}`).remove();
+    document.getElementById('ov-prod').classList.remove('open');
+    toast('🗑️ Producto eliminado');
+  }
+}
+
+/* ══════════════════════════════════
+   SCANNER (cámara / lector de barras USB-HID)
+   ══════════════════════════════════ */
+function abrirScanner(modo){
+  _scanMode=modo;
+  document.getElementById('scan-status').classList.remove('show');
+  document.getElementById('scan-hint').textContent='Apunta la cámara al código de barras';
+  document.getElementById('ov-scanner').classList.add('open');
+  iniciarCamara();
+}
+
+function iniciarCamara(){
+  if(typeof ZXing==='undefined'){ toast('Librería de escaneo no disponible','err'); return; }
+  _codeReader = new ZXing.BrowserMultiFormatReader();
+  _codeReader.listVideoInputDevices().then(devices=>{
+    if(!devices.length){ toast('No se encontró cámara','err'); return; }
+    // preferir cámara trasera en tablets
+    const back = devices.find(d=>/back|rear|trasera/i.test(d.label)) || devices[devices.length-1];
+    _codeReader.decodeFromVideoDevice(back.deviceId, 'scan-video', (result, err)=>{
+      if(result){ onCodigoDetectado(result.getText()); }
+    });
+  }).catch(e=>{ toast('Permiso de cámara denegado','err'); });
+}
+
+function onCodigoDetectado(codigo){
+  document.getElementById('scan-status').textContent='✅ Código detectado: '+codigo;
+  document.getElementById('scan-status').classList.add('show');
+  if(navigator.vibrate) navigator.vibrate(120);
+
+  if(_scanMode==='producto'){
+    document.getElementById('p-codigo').value=codigo;
+    setTimeout(()=>cerrarScanner(),600);
+  } else {
+    // modo "buscar": filtra inventario o abre producto si existe
+    const existente=_prods.find(p=>p.codigo===codigo);
+    setTimeout(()=>{
+      cerrarScanner();
+      if(existente){ editarProducto(existente.id, existente.cat); toast('📦 '+existente.nombre); }
+      else { document.getElementById('inv-search').value=codigo; filtrar(codigo); toast('No se encontró producto con ese código','err'); }
+    },600);
+  }
+}
+
+function cerrarScanner(){
+  if(_codeReader){ try{ _codeReader.reset(); }catch(e){} _codeReader=null; }
+  document.getElementById('ov-scanner').classList.remove('open');
+}
+
+// Soporte para lectores de código de barras físicos (USB/Bluetooth tipo teclado)
+// Estos envían el código seguido de Enter muy rápido — lo capturamos globalmente
+let _hidBuffer='', _hidTimer=null;
+document.addEventListener('keydown', (e)=>{
+  // Si hay un modal de scanner cámara abierto, ignorar (la cámara ya maneja la lectura)
+  if(document.getElementById('ov-scanner').classList.contains('open')) return;
+  // ignorar si el foco está en un campo de texto distinto al de código de barras esperado, salvo que sea búsqueda
+  if(e.key==='Enter' && _hidBuffer.length>=4){
+    onHidScan(_hidBuffer);
+    _hidBuffer='';
+    return;
+  }
+  if(e.key.length===1){
+    _hidBuffer+=e.key;
+    clearTimeout(_hidTimer);
+    _hidTimer=setTimeout(()=>{_hidBuffer='';}, 250); // los lectores HID escriben muy rápido; reset si hay pausa humana
+  }
+});
+function onHidScan(codigo){
+  const activeId=document.activeElement ? document.activeElement.id : '';
+  if(activeId==='p-codigo'){ return; } // si el usuario está escribiendo a mano en ese campo, no interceptar
+  if(document.getElementById('ov-prod').classList.contains('open')){
+    document.getElementById('p-codigo').value=codigo;
+    toast('📷 Código leído: '+codigo);
+    return;
+  }
+  const existente=_prods.find(p=>p.codigo===codigo);
+  if(existente){ editarProducto(existente.id, existente.cat); toast('📦 '+existente.nombre); }
+  else { document.getElementById('inv-search').value=codigo; filtrar(codigo); toast('Código no encontrado: '+codigo,'err'); }
+}
+
+function toast(m,t){ const e=document.getElementById('toast'); e.textContent=m; e.style.display='block'; e.style.background=t==='err'?'var(--red)':'var(--surface-2)'; setTimeout(()=>e.style.display='none',2400); }
+
+init();
+</script>
+</body>
+</html>

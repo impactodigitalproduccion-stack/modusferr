@@ -1,0 +1,75 @@
+L4400: db.ref('negocios/'+negocioID+'/info').once('value',function(snapPre){
+L4714: db.ref('negocios/' + negocioID + '/empleados').once('value', function(eSnap) {
+L4726: db.ref('negocios/' + negocioID + '/info').once('value', function(iSnap) {
+L4848: db.ref(R.info()).on('value',function(snap){
+L4899: db.ref('negocios/'+negocioID+'/productos').once('value',function(ps){
+L4917: db.ref('negocios/'+negocioID+'/produccion').once('value',function(ps){
+L4935: db.ref('negocios/'+negocioID+'/modulos').once('value',function(snap){
+L4971: db.ref(R.ventas()).on('value',function(snap){
+L4978: db.ref(R.clientes()).on('value',function(snap){
+L4984: db.ref(R.productos()).on('value',function(snap){
+L5005: db.ref('negocios/'+negocioID+'/empleados').on('value',function(snap){
+L5009: db.ref('negocios/'+negocioID+'/asistencia_hoy').once('value',function(as){
+L5016: db.ref(R.proveedores()).on('value',function(snap){
+L5025: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+idM).on('value',function(snap){
+L5029: db.ref(R.campo()).on('value',function(snap){
+L5033: db.ref(R.historial()).on('value',function(snap){
+L5038: db.ref('negocios/'+negocioID+'/notificaciones').on('value',function(snap){
+L5123: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L5180: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L5252: db.ref(R.clientes()).once('value',function(snap){_C=snap.val()||{};renderClientes();});
+L5257: db.ref(R.proveedores()).once('value',function(snap){_Pv=snap.val()||{};renderProveedores();});
+L5261: if(id==='empresa'){db.ref(R.info()).once('value',function(snap){var inf=snap.val()||{};datosBiz=inf;cargarFormEmpresa(inf);cargarEmpleadosBasicos();});}
+L5264: db.ref('negocios/'+negocioID+'/notificaciones').once('value',function(snap){renderNotifs(snap.val()||{});});
+L5330: db.ref('negocios/' + negocioID + '/info').once('value', function(snap) {
+L5447: db.ref('negocios/' + negocioID + '/info').once('value', function(snap) {
+L5596: db.ref('negocios/'+negocioID+'/agenda_eventos').orderByChild('ventaID').equalTo(id).once('value',function(snap){
+L5636: db.ref(R.clientes()).once('value',function(snap){
+L6140: db.ref('negocios/'+negocioID+'/agenda_eventos').orderByChild('ventaID').equalTo(id).once('value',function(snap){
+L6417: db.ref('negocios/'+negocioID+'/info').once('value',function(snap){
+L6481: db.ref('negocios/'+negocioID+'/stock/'+skid).once('value',function(snap){
+L6942: db.ref('negocios/'+negocioID+'/info/_limites/max_productos').once('value',function(snap){
+L7050: db.ref(R.productos()+'/'+cat).once('value',function(s){var arr=s.val()||[];arr.splice(idx,1);db.ref(R.productos()+'/'+cat).set(arr).then(function(){toast('Producto eliminado');});});
+L7114: db.ref(R.productos()+'/'+cat).once('value',function(s){
+L7270: db.ref('negocios/'+negocioID+'/produccion').once('value',function(snapProd){
+L7384: db.ref('negocios/'+negocioID+'/clientes_notas/'+cliId).once('value',function(snap){
+L7451: db.ref('negocios/'+negocioID+'/proveedores_notas/'+provId).once('value',function(snap){
+L7555: db.ref(R.base()+'/empleados').once('value', function(snap){
+L7599: db.ref('negocios/'+negocioID+'/incidencias_emp').orderByChild('fecha').limitToLast(50).once('value', function(snap){
+L7710: db.ref('negocios/'+negocioID+'/gastos_mensuales/'+mesKey).once('value',function(mesK,s){
+L7763: db.ref('negocios/'+negocioID+'/metas').once('value',function(s){
+L7979: db.ref('negocios/'+negocioID+'/stock').on('value',function(s){ window._dashStk=s.val()||{}; });
+L7982: db.ref('negocios/'+negocioID+'/produccion').once('value',function(s){
+L7985: db.ref('negocios/'+negocioID+'/stock').once('value',function(s){
+L8495: db.ref('negocios/'+negocioID+'/turnos').once('value',function(tsnap){
+L8725: db.ref('negocios/'+negocioID+'/otros_ingresos/'+idM).once('value',function(s){
+L8742: db.ref('negocios/'+negocioID+'/metas').once('value',function(s){
+L9371: db.ref(R.info()).once('value',function(snap){
+L9417: db.ref(R.base()+'/empleados').on('value', function(snap){
+L9984: db.ref('negocios/'+negocioID+'/ordenes_compra').once('value',function(snap){
+L10498: db.ref('negocios/'+negocioID+'/ventas').orderByChild('fecha').equalTo(fecha).once('value',function(snap){
+L10573: if(Object.keys(_P).length===0){tareas++;db.ref(R.ventas()).once('value',function(s){_P=s.val()||{};check();});}
+L10574: if(Object.keys(_C).length===0){tareas++;db.ref(R.clientes()).once('value',function(s){_C=s.val()||{};check();});}
+L10575: if(Object.keys(_Pr).length===0){tareas++;db.ref(R.productos()).once('value',function(s){_Pr=s.val()||{};check();});}
+L10576: if(Object.keys(_G).length===0){tareas++;db.ref('negocios/'+negocioID+'/gastos').once('value',function(s){_G=s.val()||{};check();});}
+L10648: db.ref('negocios/'+negocioID+'/agenda_eventos').once('value',function(sn){
+L10716: db.ref('negocios/'+negocioID+'/empleados').once('value',function(snap){
+L12130: db.ref('negocios/'+negocioID+'/info').once('value',function(s){
+L12134: db.ref('negocios/'+negocioID+'/config/tipo_produccion').once('value',function(snap){
+L12138: db.ref('negocios/'+negocioID+'/empleados').on('value',function(s){
+L12143: db.ref('negocios/'+negocioID+'/productos').once('value',function(snap){
+L12150: db.ref('negocios/'+negocioID+'/produccion').on('value',function(snap){
+L12155: db.ref('negocios/'+negocioID+'/contador_produccion').once('value',function(s){_mprodContOrden=s.val()||0;});
+L12428: db.ref('negocios/'+negocioID+'/empleados').orderByChild('dui').equalTo(dui).once('value',function(snap){
+L13181: db.ref(R.bodegas()).on('value', s => { _Bodegas = s.val() || {}; if (typeof activePage !== 'undefined' && activePage === 'productos') renderBodegas(); });
+L13182: db.ref(R.lotes()).on('value', s => { _Lotes = s.val() || {}; if (typeof activePage !== 'undefined' && activePage === 'productos') renderLotes(); });
+L13183: db.ref(R.series()).on('value', s => { _Series = s.val() || {}; if (typeof activePage !== 'undefined' && activePage === 'productos') renderSeries(); });
+L13184: db.ref(R.kardex()).on('value', s => { _Kardex = s.val() || {}; if (typeof activePage !== 'undefined' && activePage === 'kardex') renderKardex(); });
+L13185: db.ref(R.compras()).on('value', s => { _Compras = s.val() || {}; if (typeof activePage !== 'undefined' && activePage === 'compras') renderCompras(); });
+L13648: db.ref(R.bodegas() + '/' + pRef).once('value', s => {
+L13751: db.ref('negocios/'+negocioID+'/proveedores').once('value', s => {
+L13928: const pPromise = db.ref(R.productos() + '/' + cat + '/' + idx).once('value').then(snap => {
+L13952: return db.ref(R.bodegas() + '/' + it.producto_ref).once('value').then(bSnap => {
+L14079: db.ref(R.clientes()).once('value', snap => {
+L14442: db.ref(R.proveedores()).once('value', snap => {
+L14454: db.ref(R.proveedores()).once('value', snap => {

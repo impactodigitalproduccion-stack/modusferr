@@ -1,0 +1,247 @@
+=== function renderResumen() (Line 5270) ===
+function renderResumen(){
+  var hoy=new Date(),mes=hoy.getMonth(),anio=hoy.getFullYear();
+  var hoyI=new Date(anio,mes,hoy.getDate()).getTime(),hoyF=hoyI+86400000;
+  var vMes=0,saldo=0,activos=0,cobHoy=0; 
+  var f0=0,f1=0,f2=0;
+
+  Object.values(_P).forEach(function(p){
+    var total=parseMonto(p.total),abono=parseMonto(p.abono);
+    var fd=getPedidoDate(p);
+    var fi=gFI(p);
+    if(fd&&fd.getMonth()===mes&&fd.getFullYear()===anio)vMes+=total;
+    saldo+=Math.max(0,total-abono);
+    if(fi<3)activos++;
+    
+    // Contadores de fases operativas
+    if(fi===0) f0++;
+    else if(fi===1) f1++;
+    else if(fi>=2) f2++;
+
+    var ts=p.timestamp||p.fecha_registro;
+    if(ts){var t=typeof ts==='number'?ts:new Date(ts).getTime();if(t>=hoyI&&t<hoyF)cobHoy+=abono;}
+  });
+
+  // Actualizar KPIs seguros (Activos)
+  var elAct=document.getElementById('rs-count-activos'); if(elAct) elAct.textContent=activos;
+  
+  // Actualizar KPIs sensibles solo si existen (protección si se eliminaron del DOM)
+  var elV=document.getElementById('rs-ventas'); if(elV) elV.textContent=fmtM(vMes);
+  var elP=document.getElementById('rs-pedidos'); if(elP) elP.textContent=activos;
+  var elS=document.getElementById('rs-saldo'); if(elS) elS.textContent=fmtM(saldo);
+  var elH=document.getElementById('rs-hoy'); if(elH) elH.textContent=fmtM(cobHoy);
+
+  // Actualizar Estado Operativo
+  var ef0=document.getElementById('op-fase-0'); if(ef0) ef0.textContent=f0;
+  var ef1=document.getElementById('op-fase-1'); if(ef1) ef1.textContent=f1;
+  var ef2=document.getElementById('op-fase-2'); if(ef2) ef2.textContent=f2;
+
+  // Tabla últimos pedidos
+  var ents=Object.entries(_P).sort(function(a,b){var ta=a[1].timestamp||0,tb=b[1].timestamp||0;return tb-ta;}).slice(0,8);
+  var tb=document.getElementById('tb-resumen');
+  if(tb){
+    tb.innerHTML=ents.length?ents.map(function(e){var id=e[0],p=e[1];var fi=gFI(p);
+      return'<tr onclick="abrirDet(\''+id+'\')" style="cursor:pointer"><td style="font-weight:800;color:#1B4E8B">'+(p.orden||id.slice(0,8))+'</td><td style="font-weight:600">'+(p.cliente||'—')+'</td><td style="font-size:11px;color:#94a3b8">'+(p.fecha_entrega||p.entrega||'—')+'</td><td><span class="badge" style="'+FC[fi]+'">'+(FASES[fi])+'</span></td></tr>';
+    }).join(''):'<tr><td colspan="4" style="text-align:center;padding:24px;color:#94a3b8;font-size:11px">Sin pedidos</td></tr>';
+  }
+
+  // KPIs de inventario en resumen
+  var totalPr=0,bajStock=0;
+  Object.values(_Pr||{}).forEach(function(arr){(Array.isArray(arr)?arr:[]).forEach(function(p){if(p&&!p._placeholder){totalPr++;if(!p.sinStock&&(p.stock||0)<=(p.minimo||5)&&(p.stock||0)>=0)bajStock++;}});});
+  var elTotalPr=document.getElementById('rs-total-prod');if(elTotalPr)elTotalPr.textContent=totalPr;
+  var elBajPr=document.getElementById('rs-bajo-stock');if(elBajPr)elBajPr.textContent=bajStock;
+  var elTotalCli=document.getElementById('rs-total-cli');if(elTotalCli)elTotalCli.textContent=Object.keys(_C||{}).length;
+
+  // Funciones opcionales desactivadas/seguras
+  if(typeof iniciarPOSBreakdown==='function'&&document.getElementById('pos-breakdown-card')) iniciarPOSBreakdown();
+  if(typeof renderCajaDayResumen==='function'&&document.getElementById('rs-caja-day')) renderCajaDayResumen();
+}
+
+// ── SUSCRIPCIÓN ──
+function renderSuscripcion() {
+  db.ref('negocios/' + negocioID + '/info').once('value', function(snap) {
+    var d = snap.val() || {};
+    var plan = 'LITE'; // Always set active plan to LITE based on user requirements.
+    
+    // Calculation of start date and 30-day renewal cycle
+    var inicio = d.fecha_inicio || d.fecha_registro || new Date().toISOString();
+    var vence = d.fecha_expira || d.vencimiento;
+    
+    if (!vence) {
+       var dInicio = new Date(inicio);
+       dInicio.setDate(dInicio.getDate() + 30);
+       vence = dInicio.toISOString();
+    }
+    
+    document.getElementById('sub-plan-lbl').textContent = plan;
+    document.getElementById('sub-inicio-lbl').textContent = new Date(inicio).toLocaleDateString('es-SV');
+    document.getElementById('sub-vence-lbl').textContent = new Date(vence).toLocaleDateString('es-SV');
+    
+    var dias = diasRestantes(vence);
+    var elDias = document.getElementById('sub-dias-lbl');
+    var elAlerta = document.getElementById('sub-alerta');
+    
+    if (dias === null) {
+      elDias.textContent = 'Sin fecha de vencimiento';
+      if(elAlerta) elAlerta.style.display = 'none';
+    }
+    else if (dias < 0) {
+      elDias.textContent = 'Vencido hace ' + Math.abs(dias) + ' días';
+      elDias.style.color = '#dc2626';
+      if(elAlerta) { 
+        elAlerta.style.display = 'block'; 
+        elAlerta.innerHTML = '⚠️ Tu suscripción venció hace ' + Math.abs(dias) + ' días. Por favor renueva tu plan para evitar interrupciones.'; 
+        elAlerta.style.background='#fee2e2'; 
+        elAlerta.style.color='#991b1b';
+        elAlerta.style.border='1px solid #fecaca';
+      }
+    } else {
+      elDias.textContent = dias + ' días restantes';
+      elDias.style.color = '#15803d';
+      if(elAlerta) {
+        if(dias <= 5) {
+          elAlerta.style.display = 'block';
+          elAlerta.innerHTML = '⚠️ Tu plan vence en ' + dias + ' días. Renueva a tiempo para seguir disfrutando de todas las funciones de MODUS.';
+          elAlerta.style.background='#fffbeb'; 
+          elAlerta.style.color='#92400e';
+          elAlerta.style.border='1px solid #fde68a';
+        } else {
+          elAlerta.style.display = 'none';
+        }
+      }
+    }
+    
+    // Render historial pagos directos
+    var hist = d.pagos || {};
+    var body = document.getElementById('hist-pagos-body');
+    var entries = Object.entries(hist).sort(function(a, b) { 
+      var da = a[1].fecha ? new Date(a[1].fecha).getTime() : 0;
+      var db = b[1].fecha ? new Date(b[1].fecha).getTime() : 0;
+      return db - da; 
+    });
+    
+
+function mostrarDashboard() not found
+
+=== function aplicarPermisos (Line 4427) ===
+function aplicarPermisos(ses){
+  var rol=ses.rol||'empleado';
+  // Propietario y admin siempre tienen todos los permisos del rol, sin importar modulos_custom
+  var perms;
+  if(rol==='propietario'||rol==='admin'){
+    perms=ROL_PERMISOS_DEFAULT[rol];
+  } else {
+    // Usa permisos customizados del empleado si existen, si no usa los del rol
+    // Compatibilidad: guardarEmp guarda 'modulos_permitidos', portal lee 'modulos_custom'
+    perms=ses.modulos_custom||ses.modulos_permitidos||ROL_PERMISOS_DEFAULT[rol]||ROL_PERMISOS_DEFAULT.empleado;
+  }
+
+  // 1. Botones grandes en Resumen
+  Object.keys(MOD_CARD_IDS).forEach(function(mod){
+    var cardId=MOD_CARD_IDS[mod];
+    var el=document.getElementById(cardId);if(!el)return;
+    var overlay=el.querySelector('.mod-lock-overlay');
+    if(perms[mod]!==false){
+      // Permitido: asignar href y hover
+      var href=MOD_HREFS[mod];
+      if(mod==='inventario'){
+        el.href='#';el.onclick=function(e){e.preventDefault();abrirInvRapido();};
+      } else if(mod==='produccion'){
+        el.href='#';el.onclick=function(e){e.preventDefault();abrirModalProduccion();};
+      } else if(href){el.href=href+'?negocio='+negocioID;el.onclick=null;}
+      if(overlay)overlay.style.display='none';
+      el.style.opacity='1';el.style.pointerEvents='';
+    } else {
+      // Bloqueado: mostrar candado
+      el.href='#';el.onclick=function(e){e.preventDefault();mostrarToast('Sin acceso a este módulo','err');};
+      if(overlay)overlay.style.display='flex';
+      el.style.opacity='.65';
+    }
+  });
+
+  // 2. Nav items del sidebar
+  // Mapa: módulo → nav-items que se bloquean
+  var navMap={
+    ventas:     ['pos-sidebar-wrap'],
+    produccion: ['link-prod'],
+    agenda:     ['link-cal'],
+    inventario: ['link-codigos'],
+    dte:        ['link-dte-sb'],
+    clientes:   [],
+    proveedores:[],
+    empleados:  ['link-emp'],
+    intel:      ['nav-intel'],
+    empresa:    ['nav-empresa'],
+    finanzas:   ['nav-finanzas'],
+  };
+  // Páginas del dashboard nav
+  var navPages=[
+    {id:'nav-resumen',mod:null},
+    {id:'nav-pedidos',mod:'ventas'},
+    {id:'nav-productos',mod:'inventario'},
+    {id:'nav-clientes',mod:'clientes'},
+    {id:'nav-proveedores',mod:'proveedores'},
+    {id:'nav-finanzas',mod:'finanzas'},
+    {id:'nav-intel',mod:'intel'},
+    {id:'nav-empresa',mod:'empresa'},
+    {id:'nav-notif',mod:null},
+  ];
+  // Bloquear nav items que corresponden a módulos sin acceso
+  Object.entries(navMap).forEach(function(e){
+    var mod=e[0],ids=e[1];
+    if(perms[mod]===false){
+      ids.forEach(function(id){
+        var el=document.getElementById(id);
+        if(el){el.classList.add('locked');el.style.opacity='.35';el.style.pointerEvents='none';el.title='Sin acceso';}
+      });
+    }
+  });
+
+  // 3. Pestaña finanzas en bottom nav mobile
+  var bnFin=document.getElementById('bn-finanzas');
+  if(bnFin&&perms.finanzas===false){bnFin.classList.add('locked');bnFin.style.opacity='.3';bnFin.style.pointerEvents='none';}
+
+  // 3b. Actualizar links POS con negocioID
+  var posUrl='pos.html?negocio='+negocioID;
+  var sbPosLink=document.querySelector('#pos-sidebar-wrap a[href*="pos-dtelite"]');
+  if(sbPosLink)sbPosLink.href=posUrl;
+  var tbPosLink=document.querySelector('#pos-top-wrap a[href*="pos-dtelite"]');
+  if(tbPosLink)tbPosLink.href=posUrl;
+  var dteSbLink=document.getElementById('link-dte-sb');
+  if(dteSbLink)dteSbLink.href='dte.html?negocio='+negocioID;
+
+  // 4. Página finanzas en nav sidebar (link-finanzas)
+  var finLink=document.getElementById('link-finanzas');
+  if(finLink){
+    if(perms.finanzas!==false){finLink.href='finanzas.html?negocio='+negocioID;finLink.classList.remove('locked');}
+    else{finLink.classList.add('locked');}
+  }
+
+  // 5. Módulos administrativos sensibles: empleados, contabilidad, mi empresa
+  // (solo se aplica si NO es propietario/admin — ellos siempre tienen acceso)
+  if(rol!=='admin'&&rol!=='propietario'){
+    // ─ Módulo Empleados: link sidebar + link móvil
+    var sinEmpleados = perms.empleados===false;
+    ['link-emp','mob-link-emp'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el)return;
+      if(sinEmpleados){
+        el.classList.add('locked');
+        el.style.opacity='.3';el.style.pointerEvents='none';el.title='Sin acceso a Empleados';
+        el.onclick=function(e){e.preventDefault();toast&&toast('Sin acceso a Empleados','err');return false;};
+      }
+    });
+    // ─ Módulo Contabilidad: link sidebar
+    var sinContabilidad = perms.contabilidad===false;
+    var lnkCont=document.getElementById('link-contabilidad');
+    if(lnkCont){
+      if(sinContabilidad){
+        lnkCont.classList.add('locked');
+        lnkCont.style.opacity='.3';lnkCont.style.pointerEvents='none';lnkCont.title='Sin acceso a Contabilidad';
+        lnkCont.onclick=function(e){e.preventDefault();toast&&toast('Sin acceso a Contabilidad','err');return false;};
+      }
+    }
+    // ─ Mi Empresa: nav item sidebar + botón menú móvil
+    // ─ Mi Empresa: nav item sidebar + botón menú móvil
+    var sinEmpresa = (rol !== 'propietario' && rol !== 'admin');
+    document.querySelectorAll('.nav-item[onclick*="empresa"], #nav-empresa').forEach(function(el){

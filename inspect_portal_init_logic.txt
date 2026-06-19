@@ -1,0 +1,154 @@
+=== function init( (Line 4820) ===
+function init(){
+  console.log('[MODUS] init() corriendo con negocioID='+negocioID);
+  // Inyectar negocioID en todos los links del sidebar y topbar
+  ['portal-link','link-ayuda-sb','link-ayuda','mob-link-ayuda','link-pos','link-prod','link-cal','link-stock','link-campo','link-emp','link-contabilidad','link-dte-sb','link-crm-sb','link-crm-card','mob-link-cal','mob-link-stock','mob-link-campo','mob-link-emp','mob-portal-link','topbar-pos','pos-link-full','pos-link-movil','pos-link-dte','pos-link-estandar','pos-top-full','pos-top-movil','pos-top-dte','pos-top-estandar','link-codigos','link-inv-rapido'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var h=el.getAttribute('href')||'';
+    if(h&&!h.includes('negocio=')) el.href=h+(h.includes('?')?'&':'?')+'negocio='+negocioID;
+  });
+  // Nombre negocio
+  // Update accesos-apps links with negocioID
+  (function(){
+    var finLink=document.getElementById('link-finanzas');
+    if(finLink&&!finLink.href.includes('negocio=')) finLink.href='finanzas.html?negocio='+negocioID;
+    var empLink=document.getElementById('link-app-emp');
+    var movLink=document.getElementById('link-app-movil');
+    if(empLink)empLink.href='empleado-lite.html?negocio='+negocioID;
+    if(movLink)movLink.href='app-movil.html?negocio='+negocioID;
+    // link-emp en sidebar → empleado-lite
+    var sbEmpLink=document.getElementById('link-emp');
+    if(sbEmpLink&&sbEmpLink.getAttribute('href')){
+      sbEmpLink.href='empleado-lite.html?negocio='+negocioID;
+    }
+    // mob-link-emp → empleado-lite
+    var mobEmpLink=document.getElementById('mob-link-emp');
+    if(mobEmpLink)mobEmpLink.href='empleado-lite.html?negocio='+negocioID;
+    // Inyectar negocioID en los links de POS que no tienen tag id
+    inyectarNegocioEnPos();
+  })();
+  db.ref(R.info()).on('value',function(snap){
+    var inf=snap.val()||{};
+    datosBiz=inf; // store globally for reports
+    // Mostrar banner si la DB no tiene datos del negocio
+    var banner=document.getElementById('db-init-banner');
+    if(banner){if(!inf||!inf.nombre){banner.style.display='block';}else{banner.style.display='none';}}
+    try{localStorage.setItem('modus_biz_'+negocioID,JSON.stringify(inf));}catch(e){} // persistir caché
+    var el=document.getElementById('sb-nombre');if(el)el.textContent=inf.nombre||'Mi Negocio';
+    var elBiz=document.getElementById('sb-nombre-biz');if(elBiz)elBiz.textContent=inf.nombre||'Mi Negocio';
+    cargarFormEmpresa(inf);
+    
+    // Aplicar Fases Custom
+    if(inf.fases_custom && Array.isArray(inf.fases_custom) && inf.fases_custom.length === 4){
+       FASES = inf.fases_custom;
+       if(typeof MPROD_VARIANTES !== 'undefined' && MPROD_VARIANTES.estandar){
+          MPROD_VARIANTES.estandar.fases = inf.fases_custom;
+       }
+    }
+    
+    // Logo empresa
+    if(inf.logo_url){
+      var logo=document.querySelector('#sidebar img[alt="MODUS"]');
+      if(logo){logo.src=inf.logo_url;logo.onerror=function(){this.src='modus-ico.png';};}
+    }
+    // ── DISPARADORES DE NOTIFICACIÓN (una vez por sesión) ────────────
+    if(typeof MODUS_NOTIF_DASH!=='undefined' && inf.email){
+      var hoy=new Date().toISOString().split('T')[0];
+      var flagKey='modus_notif_'+negocioID+'_'+hoy;
+      if(!sessionStorage.getItem(flagKey)){
+        sessionStorage.setItem(flagKey,'1');
+        var bizNom=inf.nombre||'MODUS';
+        var adminEmail=inf.email;
+
+        // 1. Plan próximo a vencer (avisa 7 días antes)
+        if(inf.vencimiento){
+          var diasRestantes=Math.ceil((new Date(inf.vencimiento)-new Date())/(1000*60*60*24));
+          if(diasRestantes>0&&diasRestantes<=7){
+            MODUS_NOTIF_DASH.planPorVencer(adminEmail,bizNom,diasRestantes,inf.vencimiento);
+          }
+        }
+
+        // 2. Recordatorio cierre de mes (día 27, 28 y 29)
+        var diaDelMes=new Date().getDate();
+        if(diaDelMes>=27&&diaDelMes<=29){
+          var meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          var mesActual=meses[new Date().getMonth()];
+          MODUS_NOTIF_DASH.cierreMes(adminEmail,bizNom,mesActual);
+        }
+
+        // 3. Stock bajo — revisar productos con stock < mínimo
+        setTimeout(function(){
+          db.ref('negocios/'+negocioID+'/productos').once('value',function(ps){
+            var bajos=[];
+            ps.forEach(function(c){
+              var p=c.val();
+              if(p.sinStock)return;
+              var stock=parseFloat(p.stock||0);
+              var minimo=parseFloat(p.minimo||p.stock_minimo||0);
+              if(minimo>0&&stock<=minimo){
+                bajos.push({nombre:p.nombre||'Producto',stock:stock,minimo:minimo});
+              }
+            });
+            if(bajos.length>0) MODUS_NOTIF_DASH.stockBajo(adminEmail,bizNom,bajos);
+          });
+        },5000);
+
+        // 4. Saldo pendiente alto (umbral: $200)
+        setTimeout(function(){
+          var UMBRAL_SALDO=200;
+          db.ref('negocios/'+negocioID+'/produccion').once('value',function(ps){
+            var totalSaldo=0;
+            ps.forEach(function(c){
+              var o=c.val();
+              if((o.faseIdx||0)<3) totalSaldo+=parseFloat(o.saldo||0);
+            });
+            if(totalSaldo>=UMBRAL_SALDO){
+              MODUS_NOTIF_DASH.saldoPendiente(adminEmail,bizNom,totalSaldo);
+            }
+          });
+        },7000);
+      }
+    }
+  });
+  // ── Inicializar sistema de Push Notifications ──
+  setTimeout(function(){ MODUS_PUSH.iniciar(); }, 2000);
+
+  // Módulos habilitados — control de visibilidad
+  db.ref('negocios/'+negocioID+'/modulos').once('value',function(snap){
+    var mods=snap.val()||{};
+    // Mapa: clave Firebase → ID elemento sidebar
+    var modMap={
+      produccion:'link-prod',pos:'pos-sidebar-wrap',
+      citas:'link-cal',inventario:'link-stock',
+      campo:'link-campo',empleados:'link-emp',contabilidad:'link-contabilidad',
+      food:'link-food-portal'
+    };
+    // También aplicar a los links del menú móvil expandido
+    var modMapMob={produccion:'mob-link-prod',citas:'mob-link-cal',inventario:'mob-link-stock',empleados:'mob-link-emp'};
+    Object.entries(modMapMob).forEach(function(e){
+      var key=e[0],id=e[1];
+      var el=document.getElementById(id);
+      if(!el)return;
+      if(mods[key]===false){el.style.display='none';}
+      else{el.style.display='';}
+    });
+    Object.entries(modMap).forEach(function(e){
+      var key=e[0],id=e[1];
+      var el=document.getElementById(id);
+      if(!el)return;
+      // Si la clave existe y es false → ocultar; si no existe o es true → mostrar
+      if(mods[key]===false){el.style.display='none';}
+      else{el.style.display='';}
+    });
+    // Módulo empleados: también ocultar stat card si no tiene acceso
+    var empCard=document.getElementById('emp-stat-card');
+    if(empCard&&mods.empleados===false)empCard.style.display='none';
+    // Módulo DTE
+    var dteLink=document.getElementById('pos-link-dte');
+    if(dteLink&&mods.dte===false)dteLink.style.display='none';
+    var dteTop=document.getElementById('pos-top-dte');
+    if(dteTop&&mods.dte===false)dteTop.style.display='none';
+  });
+  // Ventas en tiempo real
+
+function cargarDatos() not found
